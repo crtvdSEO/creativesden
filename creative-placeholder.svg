@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Creative's Den Placeholder</title>
+  <desc id="desc">Abstract blue and black branded placeholder artwork.</desc>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0066ff" stop-opacity="0.95"/>
+      <stop offset="44%" stop-color="#0a1a46" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#02040d"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#66a3ff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="#02040d"/>
+  <rect width="1200" height="800" fill="url(#glow)" opacity="0.9"/>
+  <circle cx="240" cy="170" r="165" fill="#0066ff" opacity="0.14"/>
+  <circle cx="985" cy="620" r="240" fill="#0066ff" opacity="0.12"/>
+  <path d="M160 600 C360 365 520 625 710 385 C845 215 970 275 1070 165" fill="none" stroke="url(#line)" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+  <path d="M210 635 C420 420 590 670 785 430 C905 285 1020 315 1100 230" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+  <text x="600" y="382" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="700" letter-spacing="9">CREATIVE'S DEN</text>
+  <text x="600" y="452" text-anchor="middle" fill="#d6e5ff" font-family="Arial, Helvetica, sans-serif" font-size="28" letter-spacing="8">PHOTO | VIDEO | BRANDING</text>
+</svg>

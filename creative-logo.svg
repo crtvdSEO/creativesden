@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" aria-labelledby="title desc">
+  <title id="title">Creative's Den Logo</title>
+  <desc id="desc">Creative's Den wordmark on a transparent background.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#9fc3ff"/>
+      <stop offset="100%" stop-color="#0066ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="520" fill="none"/>
+  <circle cx="450" cy="170" r="92" fill="none" stroke="#0066ff" stroke-width="12" opacity="0.9"/>
+  <path d="M402 210 L450 102 L498 210 M423 168 H477" fill="none" stroke="url(#blue)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316 258 H584" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.76"/>
+  <text x="450" y="345" text-anchor="middle" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" letter-spacing="8">CREATIVE'S DEN</text>
+  <text x="450" y="405" text-anchor="middle" fill="#9fc3ff" font-family="Arial, Helvetica, sans-serif" font-size="24" letter-spacing="9">DIGITAL BRANDING</text>
+</svg>
