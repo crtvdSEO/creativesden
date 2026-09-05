@@ -2894,9 +2894,14 @@ section {
         border: 2px solid var(--color-blue);
         border-radius: 8px;
         background: rgba(0, 102, 255, 0.08);
+        background-clip: padding-box;
+        overflow: hidden;
+        isolation: isolate;
+        outline: none !important;
         text-shadow: 0 0 8px rgba(0, 102, 255, 0.4);
         backdrop-filter: blur(5px);
         -webkit-backdrop-filter: blur(5px);
+        -webkit-tap-highlight-color: transparent;
     }
 
     .nav-link::after {
@@ -2906,6 +2911,8 @@ section {
     .nav-link:hover,
     .nav-link:focus,
     .nav-link.active {
+        border-radius: 8px;
+        outline: none !important;
         border-color: var(--color-blue-light);
         background: rgba(0, 102, 255, 0.15);
         box-shadow: 0 6px 25px rgba(0, 102, 255, 0.35), 0 0 40px rgba(0, 102, 255, 0.2);
