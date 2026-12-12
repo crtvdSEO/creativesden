@@ -1,0 +1,25 @@
+{
+  "site": {
+    "black": "#000000",
+    "white": "#FFFFFF",
+    "blue": "#0066FF",
+    "blueLight": "#3399FF",
+    "gray": "#F5F5F5",
+    "grayDark": "#333333",
+    "text": "#000000",
+    "textLight": "#666666"
+  },
+  "campaignMock": {
+    "navy": "#050B1C",
+    "navy2": "#0A1628",
+    "cyan": "#00E5FF",
+    "cyan2": "#00B8E6",
+    "white": "#F4FBFF"
+  },
+  "fonts": {
+    "primary": "Rubik Mono One",
+    "secondary": "Rowdies",
+    "tertiary": "Six Caps",
+    "google": "https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rowdies:wght@300;400;700&family=Six+Caps&display=swap"
+  }
+}

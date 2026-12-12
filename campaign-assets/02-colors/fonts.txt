@@ -1,0 +1,15 @@
+SITE FONTS (Google Fonts)
+=========================
+Rubik Mono One  — headlines / brand
+Rowdies         — body / buttons  (300, 400, 700)
+Six Caps        — display / oversized titles
+
+Link used on the site:
+https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rowdies:wght@300;400;700&family=Six+Caps&display=swap
+
+CAMPAIGN MOCK FEEL
+==================
+The AI posters use a heavy condensed sans for headlines and a clean sans for body,
+with neon cyan on navy. Site fonts can still be used, or pair:
+- Headlines: Rubik Mono One or a condensed gothic
+- Body: Rowdies or Inter / IBM Plex Sans

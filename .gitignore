@@ -29,5 +29,11 @@ Thumbs.db
 *.avi
 videos/
 
+# Premiere client project — raw footage and project files stay on this machine
+Antonio/
+
+# Local form-preview captures
+preview-leads/
+
 # Local downloaded/export archives
 *.zip

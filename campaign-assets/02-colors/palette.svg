@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <rect width="1200" height="520" fill="#111"/>
+  <text x="40" y="48" fill="#fff" font-family="Arial" font-size="22">SITE — creativesden.vercel.app</text>
+  <rect x="40" y="70" width="160" height="160" fill="#000000"/><text x="40" y="255" fill="#fff" font-size="13">#000000 Black</text>
+  <rect x="220" y="70" width="160" height="160" fill="#FFFFFF"/><text x="220" y="255" fill="#fff" font-size="13">#FFFFFF White</text>
+  <rect x="400" y="70" width="160" height="160" fill="#0066FF"/><text x="400" y="255" fill="#fff" font-size="13">#0066FF Blue</text>
+  <rect x="580" y="70" width="160" height="160" fill="#3399FF"/><text x="580" y="255" fill="#fff" font-size="13">#3399FF Blue Light</text>
+  <rect x="760" y="70" width="160" height="160" fill="#333333"/><text x="760" y="255" fill="#fff" font-size="13">#333333 Gray Dark</text>
+  <rect x="940" y="70" width="160" height="160" fill="#F5F5F5"/><text x="940" y="255" fill="#fff" font-size="13">#F5F5F5 Gray</text>
+  <text x="40" y="310" fill="#fff" font-family="Arial" font-size="22">CAMPAIGN MOCK — neon Spanish series</text>
+  <rect x="40" y="332" width="200" height="120" fill="#050B1C"/><text x="40" y="475" fill="#fff" font-size="13">#050B1C Navy</text>
+  <rect x="260" y="332" width="200" height="120" fill="#0A1628"/><text x="260" y="475" fill="#fff" font-size="13">#0A1628 Navy 2</text>
+  <rect x="480" y="332" width="200" height="120" fill="#00E5FF"/><text x="480" y="475" fill="#fff" font-size="13">#00E5FF Cyan</text>
+  <rect x="700" y="332" width="200" height="120" fill="#00B8E6"/><text x="700" y="475" fill="#fff" font-size="13">#00B8E6 Cyan 2</text>
+  <rect x="920" y="332" width="200" height="120" fill="#F4FBFF"/><text x="920" y="475" fill="#fff" font-size="13">#F4FBFF Off-white</text>
+</svg>

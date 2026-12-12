@@ -1,0 +1,10 @@
+{
+  "name": "creatives-den",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "check": "node scripts/accept.mjs"
+  }
+}

@@ -1,0 +1,268 @@
+export function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+export function siteBase(siteUrl) {
+  return String(siteUrl).replace(/\/$/, "");
+}
+
+export function abs(siteUrl, path) {
+  const base = siteBase(siteUrl);
+  if (!path || path === "/") return `${base}/`;
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export function contacts(config) {
+  const phone = String(config.phone || "").trim();
+  const email = String(config.email || "").trim();
+  const instagram = String(config.instagram || "").trim();
+  const facebook = String(config.facebook || "").trim();
+  const whatsapp = String(config.whatsapp || "").trim();
+  const showWhatsapp = Boolean(whatsapp) && whatsapp.toLowerCase() !== "no";
+  const waDigits = whatsapp.replace(/[^\d]/g, "");
+  return {
+    phone,
+    phoneReady: Boolean(phone),
+    phoneLabel: phone || "[DENNIS: phone]",
+    phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "/contact/#contacto-directo",
+    email,
+    emailReady: Boolean(email),
+    emailLabel: email || "[DENNIS: email]",
+    emailHref: email ? `mailto:${email}` : "/contact/#contacto-directo",
+    instagram,
+    igReady: Boolean(instagram),
+    igLabel: instagram || "[DENNIS: Instagram URL]",
+    igHref: instagram || "/contact/#contacto-directo",
+    facebook,
+    fbReady: Boolean(facebook),
+    fbLabel: facebook || "[DENNIS: Facebook URL]",
+    fbHref: facebook || "/contact/#contacto-directo",
+    showWhatsapp,
+    waHref: showWhatsapp ? `https://wa.me/${waDigits}` : "",
+    waLabel: "[DENNIS: WhatsApp number or \"no\"]",
+  };
+}
+
+function chip(href, label, ready, extra = "") {
+  const cls = ready ? "contact-chip" : "contact-chip dennis-todo";
+  const rel = href.startsWith("http") ? ' rel="noopener noreferrer"' : "";
+  return `<a class="${cls}" href="${esc(href)}"${rel} ${extra}>${esc(label)}</a>`;
+}
+
+export function contactChips(config, { callClass = "js-call" } = {}) {
+  const c = contacts(config);
+  const callAttr = `class="${c.phoneReady ? "contact-chip js-call" : "contact-chip js-call dennis-todo"}" data-call="${c.phoneReady ? "ready" : "pending"}"`;
+  const parts = [
+    `<a ${callAttr} href="${esc(c.phoneHref)}">${esc(c.phoneLabel)}</a>`,
+    chip(c.emailHref, c.emailLabel, c.emailReady),
+    chip(c.igHref, c.igLabel, c.igReady),
+    chip(c.fbHref, c.fbLabel, c.fbReady),
+  ];
+  if (c.showWhatsapp) {
+    parts.push(
+      `<a class="contact-chip js-whatsapp" href="${esc(c.waHref)}" data-event="whatsapp_click">Message me on WhatsApp</a>`
+    );
+  }
+  return parts.join("");
+}
+
+// The seven services. One list feeds the nav dropdown, the homepage grid,
+// the /services/ cards, and the business schema.
+export const SERVICE_OFFERS = [
+  { href: "/digital-marketing/", label: "Digital Marketing", blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI." },
+  { href: "/marketing-digital/", label: "Digital Marketing Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio." },
+  { href: "/video-para-negocios/", label: "Video Services", blurb: "Reels, business video, and event video, shot and edited for you." },
+  { href: "/photo/", label: "Photo Services", blurb: "Photography for businesses, food, and celebrations." },
+  { href: "/private-chef/", label: "Private Chef Services", blurb: "Private dinners. Travel is quoted before the date is booked." },
+  { href: "/graphic-design/", label: "Graphic Design", blurb: "Social graphics, flyers, and promotional pieces that look like your business." },
+  { href: "/ai-seo/", label: "AI & SEO Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI." },
+];
+
+const SERVICES = SERVICE_OFFERS.map(({ href, label }) => [href, label]);
+
+function menuItem(path, href, label, className) {
+  const active = href === path;
+  return `<li><a href="${href}" class="${className}${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
+}
+
+function serviceMenu(path, className) {
+  const current = path === "/services/" || SERVICES.some(([href]) => href === path);
+  const items = SERVICES.map(([href, label]) => menuItem(path, href, label, className)).join("");
+  return `<li class="has-sub${current ? " is-current" : ""}">
+    <a href="/services/" class="${className}${path === "/services/" ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>Services</a>
+    <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show services">+</button>
+    <ul class="sub-menu">${items}</ul>
+  </li>`;
+}
+
+function siteMenu(path, { footer = false } = {}) {
+  const className = footer ? "footer-link" : "nav-link";
+  return [
+    menuItem(path, "/", "Home", className),
+    menuItem(path, "/portfolio/", "Portfolio", className),
+    serviceMenu(path, className),
+    menuItem(path, "/about/", "About", className),
+    menuItem(path, "/contact/", "Contact", className),
+    footer ? menuItem(path, "/free-audit/", "Free Audit", className) : "",
+  ].join("");
+}
+
+function nav(path) {
+  return `<nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <a href="/" class="brand-link" aria-label="Creative's Den home"><img class="brand-mark" src="/Badge-white.png" alt="" width="80" height="67"></a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-menu" id="navMenu">${siteMenu(path)}</ul>
+    </div>
+  </nav>`;
+}
+
+export function businessSchema(config) {
+  const c = contacts(config);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: "Creative's Den",
+    founder: { "@type": "Person", name: "Dennis Espinoza" },
+    url: abs(config.SITE_URL, "/"),
+    areaServed: ["Tacoma, WA", "Pierce County, WA", "Washington"],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Tacoma",
+      addressRegion: "WA",
+      addressCountry: "US",
+    },
+    knowsLanguage: ["es", "en"],
+    makesOffer: [
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "AI visibility audit for Hispanic businesses" } },
+      ...SERVICE_OFFERS.map(({ href, label }) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: label, url: abs(config.SITE_URL, href) },
+      })),
+    ],
+  };
+  if (c.phoneReady) data.telephone = c.phone;
+  if (c.emailReady) data.email = c.email;
+  const sameAs = [];
+  if (c.igReady) sameAs.push(c.instagram);
+  if (c.fbReady) sameAs.push(c.facebook);
+  if (sameAs.length) data.sameAs = sameAs;
+  return data;
+}
+
+export function serviceSchema(config, { name, path, lang }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    url: abs(config.SITE_URL, path),
+    inLanguage: lang,
+    provider: {
+      "@type": "ProfessionalService",
+      name: "Creative's Den",
+      url: abs(config.SITE_URL, "/"),
+    },
+    areaServed: ["Tacoma, WA", "Washington"],
+  };
+}
+
+function jsonLdScripts(blocks) {
+  return blocks
+    .filter(Boolean)
+    .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replaceAll("<", "\\u003c")}</script>`)
+    .join("\n");
+}
+
+function gaSnippet(config) {
+  const id = String(config.GA_MEASUREMENT_ID || "").trim();
+  if (!id) return "";
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(id)}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(id)});</script>`;
+}
+
+export function renderDocument({
+  config,
+  lang,
+  title,
+  description,
+  path,
+  body,
+  jsonLd = [],
+  robots = "index,follow",
+  ogImage = "/media/og-creatives-den.jpg",
+}) {
+  const canonical = abs(config.SITE_URL, path);
+  const image = abs(config.SITE_URL, ogImage);
+  const locale = lang === "es" ? "es_US" : "en_US";
+  const c = contacts(config);
+  const footerMenu = siteMenu(path, { footer: true });
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${esc(canonical)}">
+<meta name="robots" content="${robots}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="${locale}">
+<meta property="og:site_name" content="Creative's Den">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drink at the bar during the Mazatlan Mexican Restaurant shoot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:url" content="${esc(canonical)}">
+<meta name="twitter:image" content="${esc(image)}">
+<meta name="google-site-verification" content="PVKZiaNMJnqPj2V-u6ECNzOrZJuGFviODav5mTfxpuQ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&amp;family=Rowdies:wght@300;400;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/lead.css">
+${gaSnippet(config)}
+${jsonLdScripts(jsonLd)}
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="mast">
+${nav(path)}
+</header>
+<main id="content">
+${body}
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bar">
+      <a href="/" class="brand-link" aria-label="Creative's Den home"><img class="brand-mark" src="/Badge-white.png" alt="" width="80" height="67"></a>
+      <ul class="footer-menu">${footerMenu}</ul>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Creative's Den. All rights reserved.</p>
+      <p class="footer-copyright">Photos and video on this site belong to Creative's Den. Ask before you use them.</p>
+    </div>
+  </div>
+</footer>
+<div class="sticky-cta" role="region" aria-label="Quick actions">
+  <a class="${c.phoneReady ? "js-call" : "js-call dennis-todo"}" data-call="${c.phoneReady ? "ready" : "pending"}" href="${esc(c.phoneHref)}">Contact me now</a>
+</div>
+<script>window.CD_NOTIFY=${JSON.stringify(String(config.NOTIFY_EMAIL || ""))};</script>
+<script type="module" src="/site.js"></script>
+</body>
+</html>`;
+}

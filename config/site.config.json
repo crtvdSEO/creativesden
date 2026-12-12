@@ -1,0 +1,26 @@
+{
+  "SITE_URL": "https://creativesden.vercel.app",
+  "LASTMOD": "2026-12-11",
+  "AUDIT_SPOTS_CAP": 10,
+  "AUDIT_SPOTS_TAKEN": 0,
+  "GA_MEASUREMENT_ID": "",
+  "NOTIFY_EMAIL": "dealex91seo@gmail.com",
+  "phone": "253-921-4571",
+  "email": "",
+  "instagram": "",
+  "facebook": "",
+  "whatsapp": "no",
+  "gbp": "",
+  "showStartingPrice": false,
+  "leadMagnet": "pending-dennis-approval",
+  "_notes": {
+    "domain": "Stay on creativesden.vercel.app until Dennis chooses a domain he controls. Do not use the unrelated agency domain.",
+    "spots": "AUDIT_SPOTS_TAKEN must be the real number of free audits already accepted. At 10 the form becomes a waitlist. Do not invent scarcity.",
+    "notify": "NOTIFY_EMAIL is the inbox already wired on the contact form. Confirm before changing it.",
+    "publicContact": "Phone is set. Do not print the number as a label. Use a Contact me now button. Leave email, instagram, and facebook empty and do not show placeholder chips.",
+    "whatsapp": "Set a number only if Dennis approves WhatsApp. \"no\" hides the button.",
+    "ga": "Paste the GA4 measurement ID when Dennis provides one. Events already fire to dataLayer.",
+    "price": "showStartingPrice stays false until Dennis approves public starting-price copy.",
+    "leadMagnet": "Do not publish the checklist until Dennis approves the content."
+  }
+}

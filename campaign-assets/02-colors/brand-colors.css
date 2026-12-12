@@ -1,0 +1,20 @@
+/* Creative's Den — pulled from the site styles.css */
+:root {
+  --cd-black: #000000;
+  --cd-white: #ffffff;
+  --cd-blue: #0066FF;
+  --cd-blue-light: #3399FF;
+  --cd-gray: #f5f5f5;
+  --cd-gray-dark: #333333;
+  --cd-text: #000000;
+  --cd-text-light: #666666;
+}
+
+/* Campaign mock palette (neon Hispanic-business series) */
+:root {
+  --campaign-navy: #050B1C;
+  --campaign-navy-2: #0A1628;
+  --campaign-cyan: #00E5FF;
+  --campaign-cyan-2: #00B8E6;
+  --campaign-white: #F4FBFF;
+}

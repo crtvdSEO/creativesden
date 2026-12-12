@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creative's Den — Campaign Asset Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rowdies:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #000;
+      --white: #fff;
+      --blue: #0066FF;
+      --blue-light: #3399FF;
+      --gray: #f5f5f5;
+      --gray-dark: #333;
+      --navy: #050B1C;
+      --cyan: #00E5FF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0b0b0b;
+      color: #fff;
+      font-family: Rowdies, sans-serif;
+      font-weight: 300;
+    }
+    header {
+      padding: 48px 32px 24px;
+      border-bottom: 1px solid #222;
+    }
+    h1, h2 { font-family: "Rubik Mono One", sans-serif; margin: 0; }
+    h1 { font-size: 28px; letter-spacing: -0.03em; }
+    h2 { font-size: 18px; margin: 36px 32px 16px; color: var(--blue-light); }
+    .sub { color: #999; margin-top: 8px; max-width: 720px; line-height: 1.5; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; padding: 0 32px 8px; }
+    .swatch {
+      width: 140px; height: 140px; border-radius: 12px;
+      display: flex; align-items: flex-end; padding: 10px;
+      font-size: 12px; border: 1px solid #333;
+    }
+    .card {
+      background: #161616;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      overflow: hidden;
+      width: 220px;
+    }
+    .card.wide { width: 320px; }
+    .card.poster { width: 280px; }
+    .card img { width: 100%; height: 180px; object-fit: cover; display: block; background: #111; }
+    .card.logo img { height: 160px; object-fit: contain; padding: 18px; background: #1a1a1a; }
+    .card.logo.on-white img { background: #fff; }
+    .card figcaption { padding: 10px 12px 14px; font-size: 12px; color: #bbb; }
+    .logo-dark { background: var(--navy) !important; }
+    .path { font-size: 11px; color: #666; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Creative's Den</h1>
+    <p class="sub">Campaign asset kit pulled from the Creative's Den site plus the Spanish neon mocks. Open any file in the folders next to this page. Videos were left out — they are huge and live on the site / Vercel blob.</p>
+  </header>
+
+  <h2>Logos</h2>
+  <div class="row">
+    <figure class="card logo on-white">
+      <img src="01-logos/badge-white.png" alt="Mountain / den badge">
+      <figcaption>Badge mark<br><span class="path">01-logos/badge-white.png</span></figcaption>
+    </figure>
+    <figure class="card logo">
+      <img src="01-logos/wordmark-white.png" alt="Creative's Den wordmark">
+      <figcaption>Wordmark + tagline<br><span class="path">01-logos/wordmark-white.png</span></figcaption>
+    </figure>
+    <figure class="card logo">
+      <img class="logo-dark" src="01-logos/wordmark-white.png" alt="Wordmark on navy">
+      <figcaption>Same wordmark on campaign navy</figcaption>
+    </figure>
+  </div>
+
+  <h2>Site colors</h2>
+  <div class="row">
+    <div class="swatch" style="background:#000">#000000</div>
+    <div class="swatch" style="background:#fff;color:#000">#FFFFFF</div>
+    <div class="swatch" style="background:#0066FF">#0066FF</div>
+    <div class="swatch" style="background:#3399FF">#3399FF</div>
+    <div class="swatch" style="background:#333">#333333</div>
+    <div class="swatch" style="background:#f5f5f5;color:#000">#F5F5F5</div>
+  </div>
+  <h2>Campaign mock colors</h2>
+  <div class="row">
+    <div class="swatch" style="background:#050B1C">#050B1C</div>
+    <div class="swatch" style="background:#0A1628">#0A1628</div>
+    <div class="swatch" style="background:#00E5FF;color:#000">#00E5FF</div>
+    <div class="swatch" style="background:#00B8E6;color:#000">#00B8E6</div>
+    <div class="swatch" style="background:#F4FBFF;color:#000">#F4FBFF</div>
+  </div>
+
+  <h2>Campaign mocks</h2>
+  <div class="row">
+    <figure class="card poster">
+      <img src="05-campaign-mocks/01-necesitas-ayuda-marketing-digital.webp" alt="Mock 1" style="height:360px;object-fit:contain;background:#050B1C">
+      <figcaption>1/4 Necesitas ayuda…</figcaption>
+    </figure>
+    <figure class="card poster">
+      <img src="05-campaign-mocks/02-como-funciona-revision-25.jpg" alt="Mock 2" style="height:360px;object-fit:contain;background:#050B1C">
+      <figcaption>2/4 Cómo funciona · $25</figcaption>
+    </figure>
+  </div>
+
+  <h2>Photography from the site</h2>
+  <div class="row">
+    <figure class="card wide"><img src="03-photography/hero-pnw-landscape.jpg" alt=""><figcaption>Homepage hero landscape</figcaption></figure>
+    <figure class="card"><img src="03-photography/food-plated-entree.jpg" alt=""><figcaption>Restaurant / food</figcaption></figure>
+    <figure class="card"><img src="03-photography/wedding-ring-detail.jpg" alt=""><figcaption>Wedding detail</figcaption></figure>
+    <figure class="card"><img src="03-photography/couple-portrait.jpg" alt=""><figcaption>Couple portrait</figcaption></figure>
+    <figure class="card"><img src="03-photography/quinceanera-23.jpg" alt=""><figcaption>Quinceañera</figcaption></figure>
+    <figure class="card"><img src="03-photography/portrait-106.jpg" alt=""><figcaption>Portrait / services hero</figcaption></figure>
+    <figure class="card"><img src="03-photography/travel-6.jpg" alt=""><figcaption>Travel / about</figcaption></figure>
+    <figure class="card"><img src="03-photography/event-01674.jpeg" alt=""><figcaption>Event coverage</figcaption></figure>
+  </div>
+  <p class="sub" style="padding:0 32px 8px">Full set is in <strong>03-photography</strong> (32 files).</p>
+
+  <h2>Client work already on the site</h2>
+  <div class="row">
+    <figure class="card"><img src="04-client-work/pimienta-scallops-post.png" alt=""><figcaption>Pimienta scallops</figcaption></figure>
+    <figure class="card"><img src="04-client-work/pimienta-brunch-post.png" alt=""><figcaption>Pimienta brunch</figcaption></figure>
+    <figure class="card"><img src="04-client-work/pimienta-taste-wa-post.png" alt=""><figcaption>Taste Washington</figcaption></figure>
+    <figure class="card"><img src="04-client-work/greenbridge-04.png" alt=""><figcaption>Greenbridge Cafe</figcaption></figure>
+  </div>
+
+  <h2>Fonts</h2>
+  <div class="row" style="padding-bottom:64px">
+    <p class="sub">Rubik Mono One · Rowdies · Six Caps — see 02-colors/fonts.txt and 06-copy/brand-copy.txt for headlines and the Spanish mock copy.</p>
+  </div>
+</body>
+</html>

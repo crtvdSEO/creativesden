@@ -1,0 +1,12 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/about.html", "destination": "/about/", "permanent": true },
+    { "source": "/services.html", "destination": "/services/", "permanent": true },
+    { "source": "/portfolio.html", "destination": "/portfolio/", "permanent": true },
+    { "source": "/contact.html", "destination": "/contact/", "permanent": true },
+    { "source": "/marketing-en-espanol", "destination": "/marketing-digital/", "permanent": true },
+    { "source": "/marketing-en-espanol/", "destination": "/marketing-digital/", "permanent": true }
+  ]
+}
