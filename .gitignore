@@ -38,5 +38,8 @@ preview-leads/
 # Local conversion tooling
 .pytools/
 
+# Generated deploy output. Vercel builds this, then publishes it.
+public/
+
 # Local downloaded/export archives
 *.zip

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { abs } from "../src/layout.mjs";
@@ -51,5 +51,28 @@ for (const old of ["about.html", "contact.html", "services.html", "portfolio.htm
 rmSync(join(root, "marketing-en-espanol"), { recursive: true, force: true });
 rmSync(join(root, "marketing-digital"), { recursive: true, force: true });
 rmSync(join(root, "free-audit"), { recursive: true, force: true });
+
+const publish = join(root, "public");
+rmSync(publish, { recursive: true, force: true });
+mkdirSync(publish, { recursive: true });
+for (const page of pages) {
+  const dest = join(publish, page.file);
+  mkdirSync(dirname(dest), { recursive: true });
+  cpSync(join(root, page.file), dest);
+}
+for (const file of [
+  "styles.css",
+  "lead.css",
+  "site.js",
+  "robots.txt",
+  "sitemap.xml",
+  "sitemap-images.xml",
+  "audit-status.json",
+  "creatives-den-logo-blanco.png",
+  "creatives-den-logo-insignia.png",
+]) {
+  cpSync(join(root, file), join(publish, file));
+}
+cpSync(join(root, "media"), join(publish, "media"), { recursive: true });
 
 console.log(`Built ${pages.length} pages from ${config.SITE_URL}`);
