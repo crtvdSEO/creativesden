@@ -37,38 +37,38 @@
 <nav class="navbar" id="navbar">
     <div class="nav-container">
       <div class="logo">
-        <a href="/" class="brand-link" aria-label="Creative's Den home"><img class="brand-mark" src="/Badge-white.png" alt="" width="80" height="67"></a>
+        <a href="/" class="brand-link" aria-label="Creative's Den — inicio"><img class="brand-mark" src="/creatives-den-logo-insignia.png" alt="Creative's Den — inicio" width="80" height="67"></a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
         <span></span><span></span><span></span>
       </button>
-      <ul class="nav-menu" id="navMenu"><li><a href="/" class="nav-link">Home</a></li><li><a href="/portfolio/" class="nav-link">Portfolio</a></li><li class="has-sub">
+      <ul class="nav-menu" id="navMenu"><li><a href="/" class="nav-link">Home</a></li><li class="has-sub">
     <a href="/services/" class="nav-link">Services</a>
     <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show services">+</button>
-    <ul class="sub-menu"><li><a href="/digital-marketing/" class="nav-link">Digital Marketing</a></li><li><a href="/marketing-digital/" class="nav-link">Digital Marketing Spanish</a></li><li><a href="/video-para-negocios/" class="nav-link">Video Services</a></li><li><a href="/photo/" class="nav-link">Photo Services</a></li><li><a href="/private-chef/" class="nav-link">Private Chef Services</a></li><li><a href="/graphic-design/" class="nav-link">Graphic Design</a></li><li><a href="/ai-seo/" class="nav-link">AI &amp; SEO Strategy</a></li></ul>
-  </li><li><a href="/about/" class="nav-link">About</a></li><li><a href="/contact/" class="nav-link">Contact</a></li></ul>
+    <ul class="sub-menu services-menu"><li><a href="/digital-marketing/" class="nav-link">Digital Marketing</a></li><li><a href="/marketing-digital-en-espanol/" class="nav-link">Digital Marketing in Spanish</a></li><li><a href="/video-para-negocios/" class="nav-link">Videography Services</a></li><li><a href="/photo/" class="nav-link">Photography services</a></li><li><a href="/ai-seo/" class="nav-link">AI &amp; Seo Strategy</a></li><li><a href="/website-development/" class="nav-link">Website Development</a></li><li><a href="/graphic-design/" class="nav-link">Graphic Design</a></li><li><a href="/private-chef/" class="nav-link">Private Chef Services</a></li></ul>
+  </li><li><a href="/contact/" class="nav-link">Contact</a></li><li class="has-sub">
+    <span class="nav-link more-label">More</span>
+    <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show more">+</button>
+    <ul class="sub-menu"><li><a href="/portfolio/" class="nav-link">Portfolio</a></li><li><a href="/about/" class="nav-link">About</a></li><li><a href="/marketing-digital-en-espanol/" class="nav-link">Spanish</a></li></ul>
+  </li></ul>
     </div>
   </nav>
 </header>
 <main id="content">
-<section class="site-hero page-hero">
-    <img class="hero-photo" src="/media/hero-museum.jpg" alt="" width="1800" height="1350" decoding="async">
+<section class="site-hero home-hero">
+    <img class="hero-photo" src="/media/hero-museum.jpg" alt="Museum of Glass cone beside the water in Tacoma" width="1800" height="1350" fetchpriority="high" decoding="async">
     <div class="hero-overlay"></div>
-    <div class="hero-content"><div class="container narrow">
-      <p class="audit-lang"><a href="/free-audit/">English</a></p>
-      <p class="trust-line">Auditoría gratis · Solo para negocios hispanos · Cupo limitado a 10 negocios</p>
-      <h1>¿Tu negocio es visible en la era de la IA?</h1>
-      <p class="lead-sub">Hoy tus clientes preguntan a la IA, Google y Maps antes de llamar. Si tu negocio no aparece, le están llamando a tu competencia. Reviso tu visibilidad gratis y te digo exactamente qué arreglar primero.</p>
-      <a class="btn btn-primary" href="#formulario" data-audit-cta data-placement="audit-hero"><span>Quiero mi auditoría gratis</span></a>
-    </div></div>
+    <div class="hero-content"><p class="trust-line">Auditoría gratis · Solo para negocios hispanos · Cupo limitado a 10 negocios</p>
+      <h1 class="hero-title"><span>¿Tu negocio es visible</span><span>en la era de la IA?</span></h1>
+      <p class="lead-sub">Hoy tus clientes preguntan a ChatGPT, Claude, Gemini, Perplexity, Meta AI, Muse, Grok, Duck.ai, Google AI Overviews, Google, Maps y Ask Maps antes de llamar. Si tu negocio no aparece, le están llamando a tu competencia. Reviso gratis tu visibilidad en IA, SEO y huella digital, y te entrego una guía con lo que encontré y soluciones básicas para arreglar primero.</p></div>
   </section>
-  <section class="band" id="formulario" data-audit-root data-lang="es" data-cap="10" data-taken="0">
-    <div class="container narrow">
-      <p class="cap-live" data-cap-open >Quedan lugares de los 10. Cuando se llenen, cierro el formulario.</p>
-      <p class="cap-live" data-cap-full hidden>Los 10 lugares gratis ya se llenaron. Déjame tus datos y te aviso cuando abra el siguiente grupo.</p>
-      <p class="cap-count">Lugares tomados: <span data-taken-label>0</span> de <span data-cap-label>10</span>.</p>
-      <h2 id="form-heading" data-form-heading>Reserva tu lugar</h2>
-      <form class="contact-form" id="auditForm" data-form="auditoria" data-mode="open" action="https://formsubmit.co/dealex91seo%40gmail.com" method="post">
+  <section class="offer-module" id="formulario" data-audit-root data-lang="es" data-heading-open="Pide tu auditoría ahora!" data-cap="10" data-taken="0">
+    <div class="offer-panel">
+      <header class="offer-head">
+        <h2 id="form-heading" data-form-heading>Pide tu auditoría ahora!</h2>
+        <p class="cap-live" data-cap-full hidden>Los 10 lugares gratis ya se llenaron. Déjame tus datos y te aviso cuando abra el siguiente grupo.</p>
+      </header>
+      <form class="contact-form audit-form" id="auditForm" data-form="auditoria" data-mode="open" action="https://formsubmit.co/dealex91seo%40gmail.com" method="post">
         <input type="hidden" name="_subject" id="auditSubject" value="Nueva solicitud de auditoría IA — Creative's Den">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="false">
@@ -118,8 +118,8 @@
       </form>
     </div>
   </section>
-  <section class="band">
-    <div class="container stack">
+  <section class="offer-module">
+    <div class="offer-panel lane-panel">
       <article>
         <h2>Qué reviso</h2>
         <ul class="plain-list">
@@ -168,22 +168,27 @@
       <article>
         <h2>Si ya pediste tu lugar</h2>
         <p>Estas páginas explican el trabajo, no reemplazan la auditoría.</p>
-        <p><a href="/marketing-digital/">Marketing digital en español</a></p>
+        <p><a href="/marketing-digital-en-espanol/">Marketing digital en español</a></p>
         <p><a href="/video-para-negocios/">Servicios de video</a></p>
         <p><a href="/ai-seo/">Estrategia de IA y SEO</a></p>
       </article>
     </div>
   </section>
 </main>
+
 <footer class="footer">
   <div class="container">
     <div class="footer-bar">
-      <a href="/" class="brand-link" aria-label="Creative's Den home"><img class="brand-mark" src="/Badge-white.png" alt="" width="80" height="67"></a>
-      <ul class="footer-menu"><li><a href="/" class="footer-link">Home</a></li><li><a href="/portfolio/" class="footer-link">Portfolio</a></li><li class="has-sub">
+      <a href="/" class="brand-link" aria-label="Creative's Den — inicio"><img class="brand-mark" src="/creatives-den-logo-insignia.png" alt="Creative's Den — inicio" width="80" height="67"></a>
+      <ul class="footer-menu"><li><a href="/" class="footer-link">Home</a></li><li class="has-sub">
     <a href="/services/" class="footer-link">Services</a>
     <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show services">+</button>
-    <ul class="sub-menu"><li><a href="/digital-marketing/" class="footer-link">Digital Marketing</a></li><li><a href="/marketing-digital/" class="footer-link">Digital Marketing Spanish</a></li><li><a href="/video-para-negocios/" class="footer-link">Video Services</a></li><li><a href="/photo/" class="footer-link">Photo Services</a></li><li><a href="/private-chef/" class="footer-link">Private Chef Services</a></li><li><a href="/graphic-design/" class="footer-link">Graphic Design</a></li><li><a href="/ai-seo/" class="footer-link">AI &amp; SEO Strategy</a></li></ul>
-  </li><li><a href="/about/" class="footer-link">About</a></li><li><a href="/contact/" class="footer-link">Contact</a></li><li><a href="/free-audit/" class="footer-link">Free Audit</a></li></ul>
+    <ul class="sub-menu services-menu"><li><a href="/digital-marketing/" class="footer-link">Digital Marketing</a></li><li><a href="/marketing-digital-en-espanol/" class="footer-link">Digital Marketing in Spanish</a></li><li><a href="/video-para-negocios/" class="footer-link">Videography Services</a></li><li><a href="/photo/" class="footer-link">Photography services</a></li><li><a href="/ai-seo/" class="footer-link">AI &amp; Seo Strategy</a></li><li><a href="/website-development/" class="footer-link">Website Development</a></li><li><a href="/graphic-design/" class="footer-link">Graphic Design</a></li><li><a href="/private-chef/" class="footer-link">Private Chef Services</a></li></ul>
+  </li><li><a href="/contact/" class="footer-link">Contact</a></li><li class="has-sub">
+    <span class="footer-link more-label">More</span>
+    <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show more">+</button>
+    <ul class="sub-menu"><li><a href="/portfolio/" class="footer-link">Portfolio</a></li><li><a href="/about/" class="footer-link">About</a></li><li><a href="/marketing-digital-en-espanol/" class="footer-link">Spanish</a></li></ul>
+  </li></ul>
     </div>
     <div class="footer-bottom">
       <p>&copy; 2026 Creative's Den. All rights reserved.</p>

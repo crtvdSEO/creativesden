@@ -21,10 +21,12 @@ function sameHostPath(value) {
   return `${url.pathname}${url.search}`;
 }
 
-function validContact(value) {
-  const v = value.trim();
-  if (v.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  return (v.match(/\d/g) || []).length >= 7;
+function validEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function validPhone(value) {
+  return (value.trim().match(/\d/g) || []).length >= 7;
 }
 
 async function sendForm(form) {
@@ -51,10 +53,14 @@ function paintAudit(taken, cap) {
   const wait = mode === "waitlist";
   root.dataset.taken = String(taken);
   root.dataset.cap = String(cap);
-  root.querySelector("[data-cap-open]").hidden = wait;
-  root.querySelector("[data-cap-full]").hidden = !wait;
-  root.querySelector("[data-taken-label]").textContent = String(taken);
-  root.querySelector("[data-cap-label]").textContent = String(cap);
+  const capOpen = root.querySelector("[data-cap-open]");
+  const capFull = root.querySelector("[data-cap-full]");
+  const takenLabel = root.querySelector("[data-taken-label]");
+  const capLabel = root.querySelector("[data-cap-label]");
+  if (capOpen) capOpen.hidden = wait;
+  if (capFull) capFull.hidden = !wait;
+  if (takenLabel) takenLabel.textContent = String(taken);
+  if (capLabel) capLabel.textContent = String(cap);
   root.querySelector("[data-form-heading]").textContent = wait
     ? (root.dataset.headingWait || "Lista de espera")
     : (root.dataset.headingOpen || "Reserva tu lugar");
@@ -104,15 +110,34 @@ function setupNav() {
     toggle.setAttribute("aria-expanded", String(open));
     document.body.classList.toggle("menu-open", open);
   });
+  function closeSubs(except) {
+    document.querySelectorAll(".has-sub.is-open").forEach((item) => {
+      if (item === except) return;
+      item.classList.remove("is-open");
+      const control = item.querySelector(".sub-toggle");
+      if (!control) return;
+      control.setAttribute("aria-expanded", "false");
+      control.textContent = "+";
+    });
+  }
   document.querySelectorAll(".sub-toggle").forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       const item = button.closest(".has-sub");
-      const open = item.classList.toggle("is-open");
+      const open = !item.classList.contains("is-open");
+      closeSubs(open ? item : null);
+      item.classList.toggle("is-open", open);
       button.setAttribute("aria-expanded", String(open));
       button.textContent = open ? "–" : "+";
     });
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".has-sub")) return;
+    closeSubs();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSubs();
   });
   menu?.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
@@ -120,6 +145,7 @@ function setupNav() {
       toggle?.classList.remove("active");
       toggle?.setAttribute("aria-expanded", "false");
       document.body.classList.remove("menu-open");
+      closeSubs();
     });
   });
   window.addEventListener("scroll", () => {
@@ -212,19 +238,19 @@ function setupForms() {
   const tipo = new URLSearchParams(location.search).get("tipo");
   const contact = document.getElementById("contactForm");
   if (contact && tipo) {
-    const select = contact.querySelector("select[name=tipo]");
+    const select = contact.querySelector("select[name=service]");
     if (select && [...select.options].some((option) => option.value === tipo)) select.value = tipo;
   }
   contact?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = document.getElementById("formMessage");
-    if (!validContact(contact.contacto.value)) {
-      message.textContent = "Enter a valid phone number or email.";
+    if (!validEmail(contact.email.value) || !validPhone(contact.phone.value)) {
+      message.textContent = "Enter a valid email and phone number.";
       return;
     }
     try {
       await sendForm(contact);
-      track("contact_form_submit", { project_type: contact.tipo.value });
+      track("contact_form_submit", { project_type: contact.service.value });
       location.assign(sameHostPath(contact.querySelector("[name=_next]").value));
     } catch {
       message.textContent = "I couldn't send the message. Try again.";

@@ -6,7 +6,11 @@
     { "source": "/services.html", "destination": "/services/", "permanent": true },
     { "source": "/portfolio.html", "destination": "/portfolio/", "permanent": true },
     { "source": "/contact.html", "destination": "/contact/", "permanent": true },
-    { "source": "/marketing-en-espanol", "destination": "/marketing-digital/", "permanent": true },
-    { "source": "/marketing-en-espanol/", "destination": "/marketing-digital/", "permanent": true }
+    { "source": "/marketing-en-espanol", "destination": "/marketing-digital-en-espanol/", "permanent": true },
+    { "source": "/marketing-en-espanol/", "destination": "/marketing-digital-en-espanol/", "permanent": true },
+    { "source": "/marketing-digital", "destination": "/marketing-digital-en-espanol/", "permanent": true },
+    { "source": "/marketing-digital/", "destination": "/marketing-digital-en-espanol/", "permanent": true },
+    { "source": "/free-audit", "destination": "/auditoria-ia/", "permanent": true },
+    { "source": "/free-audit/", "destination": "/auditoria-ia/", "permanent": true }
   ]
 }

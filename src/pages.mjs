@@ -1,5 +1,6 @@
 import { auditMode } from "./audit-state.mjs";
 import { leadSubject } from "./leads.mjs";
+import { PHOTOS } from "./photo-catalog.mjs";
 import {
   abs,
   businessSchema,
@@ -70,17 +71,37 @@ function faqList(faqs) {
     .join("")}</div>`;
 }
 
-function priceLine(config) {
-  if (config.showStartingPrice) {
-    return `<p class="price-line">Proyectos desde $500, cotización según servicio.</p>`;
+function publicPrice(lang, kind = "") {
+  if (lang === "es") {
+    return `<p class="price-line">El mínimo para salir es $500. La cotización final depende de las horas en el lugar, la edición, los entregables, la distancia y si es un evento familiar, un trabajo de una vez o un trabajo continuo. El precio también cambia según la industria.</p>
+<p class="price-line">Los entregables son digitales. Las impresiones se piden aparte y pueden tener un costo. Si la cobertura pasa de las horas acordadas, también puede haber un costo. Lo platicamos primero.</p>`;
   }
-  return `<p class="price-line">Quoted per project.</p>`;
+  if (kind === "web") {
+    return `<p class="price-line">Minimum $500 for us to come out. A website is quoted from the pages, the platform, and whether it is a new site or an update. I don't publish an hourly rate.</p>`;
+  }
+  const parts = [`<p class="price-line">Minimum $500 for us to come out. The final quote depends on hours on site, editing, deliverables, distance, and whether it is a family event, a one-time job, or ongoing work. Price also varies by industry.</p>`];
+  if (kind === "photo" || kind === "hub") parts.push(`<p class="price-line">Photo only is hours on site plus edited digital deliverables.</p>`);
+  if (kind === "video" || kind === "hub") parts.push(`<p class="price-line">Video only is premium: more editing and more skill. It can be on site, or editing only. Reels are quoted by count and length. A corporate video is 2 to 5 minutes.</p>`);
+  if (kind === "both" || kind === "hub") parts.push(`<p class="price-line">Photo and video together covers weddings, quinceañeras, corporate work, and restaurants. Packages vary, and you pick the coverage.</p>`);
+  if (kind === "quince" || kind === "hub") parts.push(`<p class="price-line">A quinceañera full day starts at $2,500. Real coverage, a real crew, and real gear are why it starts there. Set hours and set deliverables, including a final video up to about 1.5 hours. A final video of 2 hours or more is quoted separately. A portrait session for the party can be included when it is arranged ahead of time.</p>`);
+  parts.push(`<p class="price-line">Deliverables are digital only. Prints are available on request, and fees may apply. Fees may also apply if coverage or services go over the agreed hours. We talk that through first.</p>`);
+  return parts.join("\n");
 }
 
-function shot(src, alt, w, h, category, label) {
+function media(file, lang = "en") {
+  const photo = PHOTOS.find((item) => item.file === file);
+  if (!photo) throw new Error(`Missing photo ${file}`);
+  return {
+    src: `/media/${photo.file}`,
+    alt: lang === "es" ? photo.altEs : photo.altEn,
+    w: photo.w,
+    h: photo.h,
+  };
+}
+
+function shot(src, alt, w, h, category) {
   return `<a class="portfolio-item" data-category="${category}" href="${src}">
     <img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async">
-    <span class="shot-label">${esc(label)}</span>
   </a>`;
 }
 
@@ -102,7 +123,7 @@ function photoRow(images = []) {
 }
 
 function auditCta(placement, label = "Quiero mi auditoría gratis de visibilidad en IA") {
-  return `<a class="btn btn-primary" href="/free-audit/" data-audit-cta data-placement="${placement}"><span>${esc(label)}</span></a>`;
+  return `<a class="btn btn-primary" href="/auditoria-ia/" data-audit-cta data-placement="${placement}"><span>${esc(label)}</span></a>`;
 }
 
 function honeypot() {
@@ -156,16 +177,17 @@ function offerItems() {
 }
 
 // The two floating cards: "Who am I?" and "How can we help?".
-function workPanel({ helpHref = "/services/", helpCta = "Find out" } = {}) {
+function workPanel({ helpHref = "/services/", helpCta = "Get Creative" } = {}) {
+  const ring = media("anillo-compromiso-mano-primer-plano.webp");
   return `<section class="work-module" aria-label="About and services">
     <div class="work-panel">
       <a class="work-cell" href="/about/">
         <img src="/media/dennis-bio.jpg" alt="Dennis Espinoza with a camera" width="1400" height="935">
-        <span class="work-copy"><h2>Who am I?</h2><span class="work-blurb">I'm Dennis Espinoza, a bilingual marketer based in Tacoma with 10+ years in marketing, media, and kitchens. You work directly with me, in English or Spanish.</span><span class="work-more">Read more</span></span>
+        <span class="work-copy"><h2>Who am I?</h2><span class="work-blurb">I am a bilingual marketer based in Tacoma with 10+ years in marketing, social media management, content creating, and kitchens. You work directly with me once we get started.</span><span class="work-more"><span>Read more</span></span></span>
       </a>
       <a class="work-cell" href="${helpHref}">
-        <img src="/media/boda-detalle-anillo.jpg" alt="Wedding ring detail from Martin and Fatima" width="1066" height="1600">
-        <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">Digital marketing in English and Spanish, video, photo, graphic design, AI and SEO strategy, and private chef dinners. Tell me what you need and I'll quote the project.</span><span class="work-more">${esc(helpCta)}</span></span>
+        <img src="${ring.src}" alt="${esc(ring.alt)}" width="${ring.w}" height="${ring.h}">
+        <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">Digital marketing in English and Spanish, videography, photography, AI and SEO strategy, website development, graphic design, and private chef dinners. Tell me what you need and I'll quote the project.</span><span class="work-more"><span>${esc(helpCta)}</span></span></span>
       </a>
     </div>
   </section>`;
@@ -175,12 +197,12 @@ function contactNow(config, className) {
   const digits = String(config.phone || "").replace(/[^\d+]/g, "");
   const href = digits ? `tel:${digits}` : "/contact/";
   const ready = digits ? "ready" : "pending";
-  return `<a class="${className} js-call" data-call="${ready}" href="${href}"><span>Contact me now</span></a>`;
+  return `<a class="${className} js-call" data-call="${ready}" href="${href}"><span>Start Creating Today</span></a>`;
 }
 
 function home(config) {
   const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span>Is your digital marketing</span><span>up to date for the AI era?</span></h1>
-      <p class="lead-sub">Hello! I'm Dennis Espinoza. I create videos, photos, advertising, and digital content for local businesses and family celebrations. I'm bilingual, and I help businesses understand advertising in Spanish and English, and show up when customers search on Google and ask&nbsp;AI.</p>
+      <p class="lead-sub">Video, photo, advertising, and digital content in English and Spanish. For businesses that need a clean digital footprint, to be found online and in AI answers, and for family events and gatherings across Washington.</p>
       <div class="hero-buttons">
         ${contactNow(config, "btn btn-primary")}
       </div>`, true)}
@@ -188,17 +210,10 @@ function home(config) {
   <section class="offer-module" aria-labelledby="offer-title">
     <div class="offer-panel">
       <header class="offer-head">
-        <h2 id="offer-title">What type of digital marketing services do we help with?</h2>
+        <h2 id="offer-title"><span>What type of digital marketing</span><span>services do we help with?</span></h2>
       </header>
       <div class="offer-grid">
         ${offerItems()}
-      </div>
-      <div class="offer-close">
-        <div>
-          <h2>Ready to Get Started?</h2>
-          <p>Tell me about the project. Marketing, video, photo, design, or a private dinner.</p>
-        </div>
-        ${contactNow(config, "btn btn-primary")}
       </div>
     </div>
   </section>`;
@@ -217,15 +232,16 @@ function home(config) {
 
 function about(config) {
   const clients = [
-    ["Telemundo", "Oklahoma", "https://www.telemundooklahoma.com/"],
-    ["Pimienta Bistro & Bar", "Federal Way, WA", "https://www.pimientabistro.com/"],
-    ["Greenbridge Cafe", "West Seattle, WA", "https://www.greenbridgecafe.com/"],
-    ["Don Lucho's", "Seattle, WA", "https://www.donluchosinseattle.com/"],
-    ["Sav-On Insurance", "Des Moines, WA", "https://www.sav-on.com/"],
-    ["Mazatlan Mexican Restaurant", "Graham, WA", "https://themazatlanmex.com/graham"],
-    ["Quinceañeras", "Washington", ""],
-    ["YourPolicy from Texas", "Texas", "https://your-policy.com/"],
-    ["Antonio's Vine Landscaping", "Spanaway, WA", "https://www.antoniosvinelandscaping.com/"],
+    ["Telemundo Oklahoma", "Camera footage for broadcast report on Periko the Artist", "https://www.facebook.com/share/v/1eFDcHuHoh/"],
+    ["Pimienta Bistro & Bar", "Social media content, video, Stories and Reels. 11k views monthly, 500+ Google reviews", "https://www.pimientabistro.com/"],
+    ["Greenbridge Cafe", "Social media content and video, through closure", "https://www.greenbridgecafe.com/"],
+    ["Don Lucho's", "Promotional video, 30,000+ YouTube and social media views", "https://youtu.be/10Dco0yK2gw"],
+    ["Sav-On Insurance", "Social media management and posting, later acquired by YourPolicy", "https://www.sav-on.com/"],
+    ["PNW Mexican Restaurants, Graham", "Photo, video, and social content, names kept private", ""],
+    ["Quinceañeras", "Photo and video coverage, 8 celebrations since 2021, hours of on-site shooting and editing, thousands of photos taken", ""],
+    ["YourPolicy", "Blog hero image design across 25+ pages", "https://your-policy.com/news/"],
+    ["Antonio's Vine Landscaping", "Website, social media management, steady growth", "https://www.antoniosvinelandscaping.com/"],
+    ["Wrap Ninjas", "Social media Reels, shot and edited", "https://www.thewrapninjas.com/"],
   ];
   const body = `${siteHero("/media/hero-plaza.jpg", "", `<h1>AI & Seo Marketer</h1>
       <p class="page-hero-subtitle">Creative's Den · Washington</p>`)}
@@ -233,13 +249,15 @@ function about(config) {
     <div class="offer-panel bio-panel">
       <img class="bio-photo" src="/media/dennis-bio.jpg" alt="Dennis Espinoza photographing from a car mirror" width="1400" height="935">
       <div class="bio-copy">
-        <h2>10+ years overall<br>6 years agency level</h2>
-        <p>In marketing, media, and kitchens, video, photo, content, advertising, and restaurant experience in one studio: mine.</p>
-        <p>I'm Dennis Espinoza, bilingual in English and Spanish. Home base is Tacoma, and I work with local businesses and families celebrating across Washington and USA.</p>
-        <p>My expertise is broad, built for all kinds of services and platforms. I help businesses maintain a clean digital footprint when customers search online and ask AI, and I support that with content, photo, video, graphic design, website work, and advertising that makes people call. I graduated in 2019 with an Associate in Digital Design from Pierce College Fort Steilacoom.</p>
-        <p>Tools I work in: Adobe Photoshop, Illustrator, InDesign, Premiere Pro, and the full Adobe suite. WordPress, Wix, Squarespace, Webflow. Google Business Profile, Google Ads, Analytics, Search Console. ChatGPT, Muse, Meta AI, Claude. Jobber, GoHighLevel, etc.</p>
-        <p>Cameras: Sony A7 III, Panasonic Lumix S5II, S5, and S9.</p>
-        <p>Independent marketer with 6+ years of marketing agency knowledge. You work directly with me. Projects are quoted based on the scope of work, with most starting at $500+.</p>
+        <h2>10+ years in marketing<br>6 years at agency level</h2>
+        <p>I work and make great things happen from my den. Video, photo, content, advertising, and restaurant experience in one studio: mine.</p>
+        <p>I'm Dennis Espinoza, bilingual in English and Spanish. Home base is Tacoma, working with local businesses and families celebrating across Washington and the Pacific Northwest.</p>
+        <p>My hub is broad, built for all kinds of services and platforms. I help businesses show up when customers search online and ask AI, supported by content, photo, video, graphic design, website work, and advertising that makes people call.</p>
+        <p>Associate in Digital Design, Pierce College Fort Steilacoom, 2019.</p>
+        <p>Tools: Adobe Photoshop, Illustrator, InDesign, Premiere Pro, full Adobe suite. WordPress, Wix, Squarespace, Webflow. Google Business Profile, Google Ads, Analytics, Search Console. ChatGPT, Muse, Meta AI, Claude. Jobber, GoHighLevel.</p>
+        <p>Cameras: Sony A7 III, Panasonic Lumix S5II, S5, S9.</p>
+        <p>Not a big agency. You work directly with me. Projects quoted by the work, $500 minimum to come out.</p>
+        <p><a href="https://maps.app.goo.gl/cbjKhrwwenzj2zB8A" target="_blank" rel="noopener noreferrer">Find me on Google</a></p>
         <a class="btn btn-primary" href="/contact/"><span>Contact me now</span></a>
       </div>
     </div>
@@ -249,7 +267,7 @@ function about(config) {
       <header class="offer-head">
         <h2>Work I've done</h2>
       </header>
-      <ul class="client-board">${clients.map(([name, where, url]) => `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}<span>${esc(where)}</span></li>`).join("")}</ul>
+      <ul class="client-board">${clients.map(([name, work, url]) => `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}<span>${esc(work)}</span></li>`).join("")}</ul>
       <div class="offer-close">
         <p>The photos and the projects live in the portfolio.</p>
         <a class="btn btn-primary" href="/portfolio/"><span>View the portfolio</span></a>
@@ -269,24 +287,7 @@ function about(config) {
 }
 
 function portfolio(config) {
-  const items = [
-    shot("/media/bebida-barra-mazatlan.jpg", "Drink at the bar during the Mazatlan Mexican Restaurant shoot in Graham", 1600, 1066, "restaurantes", "Mazatlan"),
-    shot("/media/fotografia-mazatlan.jpg", "Cocktail photographed at Mazatlan Mexican Restaurant in Graham", 1066, 1600, "restaurantes", "Mazatlan"),
-    shot("/media/platillo-emplatado.jpg", "Plated dish photographed by Creative's Den", 1066, 1600, "restaurantes", "Plate"),
-    shot("/media/foto-trabajo-dea03719.jpg", "Cocktails at the bar during a restaurant shoot", 1600, 1066, "restaurantes", "Bar"),
-    shot("/media/brunch-pimienta-bistro.jpg", "Brunch graphic for Pimienta Bistro & Bar in Federal Way", 1600, 1600, "restaurantes negocios", "Pimienta"),
-    shot("/media/contenido-greenbridge.jpg", "Graphic for Greenbridge Cafe in West Seattle", 1599, 1600, "restaurantes negocios", "Greenbridge"),
-    shot("/media/historia-taste-wa.jpg", "Vertical Taste Washington story made for a restaurant", 900, 1600, "restaurantes negocios", "Taste Washington"),
-    shot("/media/quinceanera-vestido-rosa.jpg", "Quinceañera in a pink dress during the ceremony in Washington", 1600, 899, "quinceaneras", "Quinceañera"),
-    shot("/media/quinceanera-detalle.jpg", "Quinceañera photograph in Washington", 1600, 899, "quinceaneras", "Quinceañera"),
-    shot("/media/quinceanera-momento.jpg", "Quinceañera moment photographed in Washington", 1600, 899, "quinceaneras", "Quinceañera"),
-    shot("/media/evento-dsc01674.jpg", "Quinceañera in a red and black dress on a bridge by the water in Washington", 1600, 899, "quinceaneras", "Quinceañera"),
-    shot("/media/espacio-creativo.jpg", "Quinceañera cake with the number 15", 899, 1600, "quinceaneras", "Quinceañera"),
-    shot("/media/retrato-urrieta.jpg", "Framed quinceañera portrait on the gift table", 1600, 899, "quinceaneras", "Portrait"),
-    shot("/media/boda-detalle-anillo.jpg", "Ring detail from the Martin and Fatima session", 1066, 1600, "bodas", "Martin & Fatima"),
-    shot("/media/boda-pareja.jpg", "Photograph of Martin and Fatima", 1600, 1066, "bodas", "Martin & Fatima"),
-    shot("/media/cobertura-evento.jpg", "Event coverage photograph", 1600, 906, "negocios", "Event"),
-  ];
+  const items = PHOTOS.map((photo) => shot(`/media/${photo.file}`, photo.altEn, photo.w, photo.h, photo.cat));
   const body = `${siteHero("/media/hero-rainier.jpg", "", `<h1>Portfolio</h1>`)}
   <section class="band portfolio-band">
     <div class="container">
@@ -320,8 +321,10 @@ function contact(config) {
     <div class="offer-panel contact-panel">
       <div class="contact-copy">
         <h2>Washington and beyond</h2>
-        <p>I'm based in Washington and take projects across the state and the Pacific Northwest. Travel is discussed and quoted up front, based on location and scope.</p>
-        <p>Video, photo, content, quinceañera, wedding, or private chef dinner, you don't need a budget figured out to write me.</p>
+        <p>Based in Washington, projects across the state and Pacific Northwest.</p>
+        <p>Multiple Google Business Profiles, hundreds of reviews managed, thousands of social views monthly, tens of thousands of video views, broadcast footage, testing and implementing AI tools. We create bilingual content that converts.</p>
+        <p>No matter the project or budget, let's get creative. Reach out directly to me today!</p>
+        <iframe class="contact-map" title="Creative's Den on Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d689826.1438860056!2d-123.04181793180793!3d47.51653077317788!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x25b48c1cffbe9ed5%3A0x42ec4570d723f60a!2sCreative's%20Den%20-%20Video%20%26%20Photo%20Services!5e0!3m2!1sen!2sus!4v1797066500023!5m2!1sen!2sus" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
       <form class="contact-form" id="contactForm" data-form="contacto" action="https://formsubmit.co/${encodeURIComponent(config.NOTIFY_EMAIL)}" method="post">
         <input type="hidden" name="_subject" value="${esc(leadSubject("contacto"))}">
@@ -330,35 +333,54 @@ function contact(config) {
         <input type="hidden" name="_next" value="${esc(next)}">
         ${honeypot()}
         <div class="form-group">
-          <label for="nombre">Name</label>
-          <input id="nombre" name="nombre" type="text" required autocomplete="name">
+          <label for="name">First &amp; Last Name *</label>
+          <input id="name" name="name" type="text" required autocomplete="name">
         </div>
         <div class="form-group">
-          <label for="contacto">Phone or email</label>
-          <input id="contacto" name="contacto" type="text" required autocomplete="tel">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" required autocomplete="email">
         </div>
         <div class="form-group">
-          <label for="tipo">Project type</label>
-          <select id="tipo" name="tipo" required>
-            <option value="">Choose one</option>
-            <option value="digital-marketing">Digital marketing</option>
-            <option value="video">Video</option>
-            <option value="foto">Photo</option>
-            <option value="graphic-design">Graphic design</option>
-            <option value="ai-seo">AI &amp; SEO strategy</option>
-            <option value="contenido">Content</option>
-            <option value="quinceanera">Quinceañera</option>
-            <option value="boda">Wedding</option>
-            <option value="private-chef">Private chef</option>
-            <option value="auditoria">Free AI audit</option>
-            <option value="otro">Other</option>
+          <label for="phone">Phone *</label>
+          <input id="phone" name="phone" type="tel" required autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label for="service">Service Interested In *</label>
+          <select id="service" name="service" required>
+            <option value="">Select a service...</option>
+            <option value="digital-marketing">Digital Marketing</option>
+            <option value="marketing-digital">Digital Marketing in Spanish</option>
+            <option value="video">Videography Services</option>
+            <option value="foto">Photography services</option>
+            <option value="ai-seo">AI &amp; Seo Strategy</option>
+            <option value="website-development">Website Development</option>
+            <option value="graphic-design">Graphic Design</option>
+            <option value="private-chef">Private Chef Services</option>
+            <option value="multiple">Multiple Services</option>
+            <option value="other">Other</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="mensaje">Message</label>
-          <textarea id="mensaje" name="mensaje" rows="5" required></textarea>
+          <label for="business">Business Name (if applicable)</label>
+          <input id="business" name="business" type="text" autocomplete="organization">
         </div>
-        <button class="btn btn-primary" type="submit"><span>Send</span></button>
+        <div class="form-group">
+          <label for="message">Project Details *</label>
+          <textarea id="message" name="message" rows="6" required placeholder="Tell us about your project, timeline, and any specific requirements..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="budget">Budget Range *</label>
+          <select id="budget" name="budget" required>
+            <option value="">Select budget range...</option>
+            <option value="under-1000">Under $1,000</option>
+            <option value="1000-5000">$1,000 - $5,000</option>
+            <option value="5000-10000">$5,000 - $10,000</option>
+            <option value="10000-25000">$10,000 - $25,000</option>
+            <option value="25000-plus">$25,000+</option>
+            <option value="discuss">Prefer to discuss</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit"><span>Send Message</span></button>
         <p class="form-message" id="formMessage" role="alert"></p>
       </form>
     </div>
@@ -368,7 +390,7 @@ function contact(config) {
     path: "/contact/",
     lang: "en",
     title: "Contact | Creative's Den",
-    description: "Tell me about the project. Dennis Espinoza works across Washington and the Pacific Northwest. Travel is quoted up front.",
+    description: "Based in Washington, with projects across the state and the Pacific Northwest. Reach out directly.",
     priority: "0.7",
     sitemap: true,
     jsonLd: [businessSchema(config)],
@@ -376,28 +398,15 @@ function contact(config) {
   });
 }
 
+function pageLead(inner) {
+  return `<header class="page-lead">${inner}</header>`;
+}
+
 function services(config) {
   const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>Digital Marketing Services</h1>`)}
-  ${workPanel({ helpHref: "#service-list", helpCta: "See the services" })}
-  <section class="offer-module offer-module-cards" id="service-list" aria-labelledby="service-list-title">
-    <header class="module-head">
-      <h2 id="service-list-title">What type of digital marketing services do we help with?</h2>
-    </header>
-    <div class="offer-cards">
-        ${offerItems()}
-    </div>
-  </section>
-  <section class="offer-module">
-    <div class="offer-panel">
-      <div class="service-next">
-        <h2>How it starts</h2>
-        ${reachOutSteps()}
-        ${priceLine(config)}
-      </div>
-      <div class="offer-close">
-        <p>Tell me what you need. You don't have to have a budget figured out.</p>
-        <a class="btn btn-primary" href="/contact/"><span>Contact me now</span></a>
-      </div>
+  <section class="offer-module offer-module-cards" aria-label="Services">
+    <div class="service-board">
+      ${offerItems()}
     </div>
   </section>`;
   return doc(config, {
@@ -405,7 +414,7 @@ function services(config) {
     path: "/services/",
     lang: "en",
     title: "Digital Marketing Services | Creative's Den",
-    description: "Digital marketing in English and Spanish, video, photo, graphic design, AI and SEO strategy, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
+    description: "Digital marketing in English and Spanish, videography, photography, AI and SEO strategy, website development, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
     priority: "0.7",
     sitemap: true,
     body,
@@ -417,20 +426,16 @@ function auditoria(config) {
   const wait = mode === "waitlist";
   const next = abs(config.SITE_URL, wait ? "/gracias/?origen=waitlist" : "/gracias/?origen=auditoria");
   const subject = leadSubject(wait ? "waitlist" : "auditoria", "No");
-  const body = `${siteHero("/media/hero-museum.jpg", "", `<div class="container narrow">
-      <p class="audit-lang"><a href="/free-audit/">English</a></p>
-      <p class="trust-line">Auditoría gratis · Solo para negocios hispanos · Cupo limitado a 10 negocios</p>
-      <h1>¿Tu negocio es visible en la era de la IA?</h1>
-      <p class="lead-sub">Hoy tus clientes preguntan a la IA, Google y Maps antes de llamar. Si tu negocio no aparece, le están llamando a tu competencia. Reviso tu visibilidad gratis y te digo exactamente qué arreglar primero.</p>
-      <a class="btn btn-primary" href="#formulario" data-audit-cta data-placement="audit-hero"><span>Quiero mi auditoría gratis</span></a>
-    </div>`)}
-  <section class="band" id="formulario" data-audit-root data-lang="es" data-cap="${config.AUDIT_SPOTS_CAP}" data-taken="${config.AUDIT_SPOTS_TAKEN}">
-    <div class="container narrow">
-      <p class="cap-live" data-cap-open ${wait ? "hidden" : ""}>Quedan lugares de los 10. Cuando se llenen, cierro el formulario.</p>
-      <p class="cap-live" data-cap-full ${wait ? "" : "hidden"}>Los 10 lugares gratis ya se llenaron. Déjame tus datos y te aviso cuando abra el siguiente grupo.</p>
-      <p class="cap-count">Lugares tomados: <span data-taken-label>${esc(config.AUDIT_SPOTS_TAKEN)}</span> de <span data-cap-label>${esc(config.AUDIT_SPOTS_CAP)}</span>.</p>
-      <h2 id="form-heading" data-form-heading>${wait ? "Lista de espera" : "Reserva tu lugar"}</h2>
-      <form class="contact-form" id="auditForm" data-form="auditoria" data-mode="${mode}" action="https://formsubmit.co/${encodeURIComponent(config.NOTIFY_EMAIL)}" method="post">
+  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<p class="trust-line">Auditoría gratis · Solo para negocios hispanos · Cupo limitado a 10 negocios</p>
+      <h1 class="hero-title"><span>¿Tu negocio es visible</span><span>en la era de la IA?</span></h1>
+      <p class="lead-sub">Hoy tus clientes preguntan a ChatGPT, Claude, Gemini, Perplexity, Meta AI, Muse, Grok, Duck.ai, Google AI Overviews, Google, Maps y Ask Maps antes de llamar. Si tu negocio no aparece, le están llamando a tu competencia. Reviso gratis tu visibilidad en IA, SEO y huella digital, y te entrego una guía con lo que encontré y soluciones básicas para arreglar primero.</p>`, true)}
+  <section class="offer-module" id="formulario" data-audit-root data-lang="es" data-heading-open="Pide tu auditoría ahora!" data-cap="${config.AUDIT_SPOTS_CAP}" data-taken="${config.AUDIT_SPOTS_TAKEN}">
+    <div class="offer-panel">
+      <header class="offer-head">
+        <h2 id="form-heading" data-form-heading>${wait ? "Lista de espera" : "Pide tu auditoría ahora!"}</h2>
+        <p class="cap-live" data-cap-full ${wait ? "" : "hidden"}>Los 10 lugares gratis ya se llenaron. Déjame tus datos y te aviso cuando abra el siguiente grupo.</p>
+      </header>
+      <form class="contact-form audit-form" id="auditForm" data-form="auditoria" data-mode="${mode}" action="https://formsubmit.co/${encodeURIComponent(config.NOTIFY_EMAIL)}" method="post">
         <input type="hidden" name="_subject" id="auditSubject" value="${esc(subject)}">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_captcha" value="false">
@@ -477,8 +482,8 @@ function auditoria(config) {
       </form>
     </div>
   </section>
-  <section class="band">
-    <div class="container stack">
+  <section class="offer-module">
+    <div class="offer-panel lane-panel">
       <article>
         <h2>Qué reviso</h2>
         <ul class="plain-list">
@@ -519,7 +524,7 @@ function auditoria(config) {
       <article>
         <h2>Si ya pediste tu lugar</h2>
         <p>Estas páginas explican el trabajo, no reemplazan la auditoría.</p>
-        <p><a href="/marketing-digital/">Marketing digital en español</a></p>
+        <p><a href="/marketing-digital-en-espanol/">Marketing digital en español</a></p>
         <p><a href="/video-para-negocios/">Servicios de video</a></p>
         <p><a href="/ai-seo/">Estrategia de IA y SEO</a></p>
       </article>
@@ -539,6 +544,7 @@ function auditoria(config) {
   });
 }
 
+// English free-audit page stays unpublished until Dennis says whether that audit is free or inquiry-only.
 function freeAudit(config) {
   const mode = auditMode(config.AUDIT_SPOTS_TAKEN, config.AUDIT_SPOTS_CAP);
   const wait = mode === "waitlist";
@@ -702,31 +708,104 @@ function notFound(config) {
   });
 }
 
+function priceSummary(lang, kind, path) {
+  if (path === "/private-chef/") {
+    return "Minimum $500 for us to come out. A private dinner is quoted from the menu, the city, and the number of guests.";
+  }
+  if (lang === "es") {
+    return "El mínimo para salir es $500. La cotización depende del trabajo. No publico una tarifa por hora.";
+  }
+  if (kind === "web") {
+    return "Minimum $500 for us to come out. A website is quoted from the pages, the platform, and whether it is a new site or an update.";
+  }
+  if (kind === "quince") {
+    return "A quinceañera full day starts at $2,500. Set hours and set deliverables. I don't publish an hourly rate.";
+  }
+  if (kind === "video") {
+    return "Minimum $500 for us to come out. Video is quoted from the edit, the length, and the job. I don't publish an hourly rate.";
+  }
+  if (kind === "photo") {
+    return "Minimum $500 for us to come out. Photo is hours on site plus edited digital deliverables. I don't publish an hourly rate.";
+  }
+  if (kind === "both") {
+    return "Minimum $500 for us to come out. Photo and video together is quoted from the hours, the city, and the coverage. I don't publish an hourly rate.";
+  }
+  return "Minimum $500 for us to come out. The quote depends on the job. I don't publish an hourly rate.";
+}
+
+function fullPrice(lang, kind, path) {
+  if (path === "/private-chef/") {
+    return `<p class="price-line">Minimum $500 for us to come out. A private dinner is quoted from the menu, the city, and the number of guests. Travel is priced before you book.</p>`;
+  }
+  return publicPrice(lang, kind);
+}
+
+function priceBlock(lang, kind, path) {
+  const full = fullPrice(lang, kind, path);
+  if ((full.match(/<p\b/g) || []).length <= 1) return full;
+  const notes = lang === "es" ? "Notas de precio" : "Pricing notes";
+  return `<p>${esc(priceSummary(lang, kind, path))}</p><details class="price-more"><summary>${notes}</summary>${full}</details>`;
+}
+
+function laneCrumb(lanePage) {
+  const es = lanePage.lang === "es";
+  const parts = [`<a href="/">${es ? "Inicio" : "Home"}</a>`];
+  if (SERVICE_OFFERS.some((item) => item.href === lanePage.path)) {
+    parts.push(`<a href="/services/">${es ? "Servicios" : "Services"}</a>`);
+  }
+  parts.push(`<span aria-current="page">${esc(lanePage.serviceName)}</span>`);
+  return `<nav class="crumb" aria-label="${es ? "Ruta" : "Breadcrumb"}">${parts.join('<span aria-hidden="true"> / </span>')}</nav>`;
+}
+
+function laneByline(es) {
+  const text = es
+    ? "Dennis Espinoza · Tacoma · Más de 10 años en marketing · Trabajas directo conmigo."
+    : "Dennis Espinoza · Tacoma · 10+ years in marketing · You work directly with me.";
+  const about = es ? "Quién soy" : "About";
+  const maps = es ? "Encuéntrame en Google" : "Find me on Google";
+  return `<p class="lane-byline">${text} <a href="/about/">${about}</a> · <a href="https://maps.app.goo.gl/cbjKhrwwenzj2zB8A" target="_blank" rel="noopener noreferrer">${maps}</a></p>`;
+}
+
+function breadcrumbSchema(config, lanePage) {
+  const es = lanePage.lang === "es";
+  const crumbs = [{ name: es ? "Inicio" : "Home", path: "/" }];
+  if (SERVICE_OFFERS.some((item) => item.href === lanePage.path)) {
+    crumbs.push({ name: es ? "Servicios" : "Services", path: "/services/" });
+  }
+  crumbs.push({ name: lanePage.serviceName, path: lanePage.path });
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: abs(config.SITE_URL, crumb.path),
+    })),
+  };
+}
+
 function lane(config, lanePage) {
   const es = lanePage.lang === "es";
-  const images = photoRow(lanePage.images);
   const contactHref = lanePage.tipo ? `/contact/?tipo=${lanePage.tipo}` : "/contact/";
   const twin = lanePage.twin
     ? `<p class="audit-lang"><a href="${lanePage.twin.href}" lang="${lanePage.twin.lang}">${esc(lanePage.twin.label)}</a></p>`
     : "";
-  const price = lanePage.path === "/private-chef/"
-    ? `<p class="price-line">Quoted per dinner. Travel is priced before you book.</p>`
-    : es
-      ? `<p class="price-line">Se cotiza por proyecto.</p>`
-      : priceLine(config);
-  const body = `${siteHero(lanePage.hero, "", `${twin}<h1>${esc(lanePage.h1)}</h1>`)}
-  <section class="offer-module"><div class="offer-panel lane-panel">
-    <article><h2>${es ? "Para quién es" : "Who it's for"}</h2><p>${esc(lanePage.forWho)}</p></article>
-    ${lanePage.extra || ""}
-    ${images}
-    <article><h2>${es ? "Qué incluye" : "What's included"}</h2><ul class="plain-list">${lanePage.included.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></article>
-    <article><h2>${es ? "Cómo empezamos" : "How it starts"}</h2>${es ? reachOutStepsSpanish() : reachOutSteps()}</article>
-    <article><h2>${es ? "Preguntas" : "Questions"}</h2>${faqList(lanePage.faqs)}${price}</article>
-    <div class="offer-close">
-      <p>${es ? "Cuéntame del proyecto. No necesitas tener un presupuesto definido." : "Tell me about the project. You don't need a budget figured out."}</p>
-      <a class="btn btn-primary" href="${contactHref}"><span>${es ? "Contáctame ahora" : "Contact me now"}</span></a>
+  const heading = `${twin}${laneCrumb(lanePage)}<h1>${esc(lanePage.h1)}</h1>
+      <p class="lead-sub">${esc(lanePage.forWho)}</p>
+      ${laneByline(es)}
+      <div class="hero-buttons"><a class="btn btn-primary" href="${contactHref}"><span>${es ? "Contáctame ahora" : "Contact me now"}</span></a></div>`;
+  const cards = `<section class="offer-module offer-module-cards" aria-label="${es ? "Respuestas" : "Answers"}">
+    <div class="lane-board">
+      <article class="lane-card"><h2>${es ? "Qué incluye" : "What's included"}</h2><ul class="plain-list">${lanePage.included.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></article>
+      <article class="lane-card"><h2>${es ? "Cómo empezamos" : "How it starts"}</h2>${es ? reachOutStepsSpanish() : reachOutSteps()}</article>
+      <article class="lane-card"><h2>${es ? "Qué cuesta" : "What it costs"}</h2>${priceBlock(es ? "es" : "en", lanePage.priceKind || "", lanePage.path)}</article>
+      <article class="lane-card"><h2>${es ? "Preguntas" : "Questions"}</h2>${faqList(lanePage.faqs)}</article>
+      ${lanePage.extra ? `<article class="lane-card lane-more">${lanePage.extra}</article>` : ""}
     </div>
-  </div></section>`;
+  </section>`;
+  const body = `${lanePage.photoHero ? siteHero(lanePage.hero, "", heading) : pageLead(heading)}
+  ${cards}`;
   return doc(config, {
     file: lanePage.file,
     path: lanePage.path,
@@ -736,8 +815,14 @@ function lane(config, lanePage) {
     priority: "0.8",
     sitemap: true,
     jsonLd: [
-      serviceSchema(config, { name: lanePage.serviceName, path: lanePage.path, lang: lanePage.lang }),
+      serviceSchema(config, {
+        name: lanePage.serviceName,
+        path: lanePage.path,
+        lang: lanePage.lang,
+        description: lanePage.description,
+      }),
       faqSchema(lanePage.faqs),
+      breadcrumbSchema(config, lanePage),
     ],
     body,
   });
@@ -749,7 +834,7 @@ const LANES = [
     path: "/digital-marketing/",
     lang: "en",
     tipo: "digital-marketing",
-    twin: { href: "/marketing-digital/", lang: "es", label: "Español" },
+    twin: { href: "/marketing-digital-en-espanol/", lang: "es", label: "Español" },
     title: "Digital Marketing Services in Washington | Creative's Den",
     description: "Digital marketing for local businesses: content, advertising, and a clean presence on Google, Maps, social, and AI. Based in Washington, working across the Pacific Northwest.",
     h1: "Digital marketing for local businesses",
@@ -766,25 +851,26 @@ const LANES = [
       { q: "Do I work with an agency team?", a: "No. Creative's Den is one independent marketer. You work directly with Dennis." },
       { q: "Do you also work in Spanish?", a: "Yes. Dennis is bilingual, and this service has its own page in Spanish: Marketing digital en español." },
       { q: "Do you only work in Tacoma?", a: "Tacoma is home base. I take work across Washington and the Pacific Northwest, and travel is quoted up front." },
-      { q: "What does it cost?", a: "Quoted per project. I don't publish an hourly rate." },
+      { q: "What does it cost?", a: "Minimum $500 for us to come out. After that, the quote depends on hours on site, editing, deliverables, distance, and the kind of job. I don't publish an hourly rate." },
     ],
     images: [
-      { src: "/media/brunch-pimienta-bistro.jpg", alt: "Brunch graphic for Pimienta Bistro & Bar in Federal Way", w: 1600, h: 1600 },
-      { src: "/media/contenido-greenbridge.jpg", alt: "Graphic for Greenbridge Cafe in West Seattle", w: 1599, h: 1600 },
+      "pimienta-brunch-domingo-grafica.webp",
+      "greenbridge-cafe-chef-redes-sociales.webp",
     ],
   },
   {
-    file: "marketing-digital/index.html",
-    path: "/marketing-digital/",
+    file: "marketing-digital-en-espanol/index.html",
+    path: "/marketing-digital-en-espanol/",
     lang: "es",
-    tipo: "digital-marketing",
+    tipo: "marketing-digital",
+    photoHero: true,
     twin: { href: "/digital-marketing/", lang: "en", label: "English" },
     title: "Marketing digital en español en Washington | Creative's Den",
     description: "Marketing digital en español para negocios locales: contenido, publicidad, video, foto y presencia en Google, Maps e IA. Con base en Washington.",
     h1: "Marketing digital en español para tu negocio",
     serviceName: "Marketing digital en español",
     hero: "/media/hero-opera.jpg",
-    extra: `<article><p><a href="/auditoria-ia/">Pide la auditoría gratis de visibilidad en IA</a></p></article>`,
+    extra: `<p><a href="/auditoria-ia/">Pide la auditoría gratis de visibilidad en IA</a></p>`,
     forWho: "Dueños de negocios locales en Washington y el Noroeste del Pacífico que quieren su marketing en español: el contenido, la publicidad y cómo aparecen cuando un cliente busca en Google, en Maps o le pregunta a la IA. Trabajas directo con Dennis, en español o en inglés.",
     included: [
       "Contenido y publicaciones para redes, en español",
@@ -796,11 +882,11 @@ const LANES = [
       { q: "¿Todo el trabajo es en español?", a: "Sí, cuando ese es el idioma de tu negocio. Si una pieza también necesita inglés, lo platicamos." },
       { q: "¿Incluye la auditoría de IA?", a: "La auditoría es aparte y es gratis para 10 negocios hispanos. La puedes pedir desde esta página." },
       { q: "¿Solo trabajas en Tacoma?", a: "Tacoma es mi base. Tomo proyectos en todo Washington y el viaje se cotiza por adelantado." },
-      { q: "¿Cuánto cuesta?", a: "Se cotiza por proyecto. No publico una tarifa por hora." },
+      { q: "¿Cuánto cuesta?", a: "El mínimo para salir es $500. Después, la cotización depende de las horas, la edición, los entregables y la distancia. No publico una tarifa por hora." },
     ],
     images: [
-      { src: "/media/brunch-pimienta-bistro.jpg", alt: "Gráfico de brunch para Pimienta Bistro & Bar en Federal Way", w: 1600, h: 1600 },
-      { src: "/media/contenido-greenbridge.jpg", alt: "Gráfico para Greenbridge Cafe en West Seattle", w: 1599, h: 1600 },
+      "pimienta-brunch-domingo-grafica.webp",
+      "greenbridge-cafe-chef-redes-sociales.webp",
     ],
   },
   {
@@ -808,12 +894,12 @@ const LANES = [
     path: "/video-para-negocios/",
     lang: "en",
     tipo: "video",
+    priceKind: "video",
     title: "Video Services in Washington | Creative's Den",
     description: "Reels, business video, and event video across Washington and the Pacific Northwest. Creative's Den shoots, edits, and delivers the video.",
     h1: "Video services for businesses and events",
     serviceName: "Video services",
     hero: "/media/poster-reel.jpg",
-    extra: `<video class="reel" controls playsinline preload="none" poster="/media/poster-reel.jpg" width="1600" height="900" data-title="Business reel — Creative's Den"><source data-src="https://aatcl21idoklvdk0.public.blob.vercel-storage.com/reels15.mp4" type="video/mp4"></video>`,
     forWho: "Businesses and families in Washington and the Pacific Northwest that need reels, short video, or event coverage, so people see the work before they call.",
     included: [
       "Filming at the business or the celebration",
@@ -824,11 +910,11 @@ const LANES = [
       { q: "What language is the video in?", a: "English, Spanish, or both. We decide that before filming." },
       { q: "Do you also shoot photos?", a: "Yes. Photo can be part of the same project when the business needs it." },
       { q: "Where do you film?", a: "Tacoma is home base. Elsewhere in Washington and the Pacific Northwest, travel is quoted first." },
-      { q: "What does video cost?", a: "Quoted per project, based on what needs to be filmed." },
+      { q: "What does video cost?", a: "Video is premium: more editing and more skill. Reels are quoted by count and length. A corporate video is 2 to 5 minutes. The minimum to come out is $500, and I don't publish an hourly rate." },
     ],
     images: [
       { src: "/media/poster-reel.jpg", alt: "Still used as the cover of the Creative's Den reel", w: 1600, h: 900 },
-      { src: "/media/platillo-emplatado.jpg", alt: "Plated dish photographed by Creative's Den", w: 1066, h: 1600 },
+      "plato-carne-restaurante-washington.webp",
     ],
   },
   {
@@ -836,12 +922,13 @@ const LANES = [
     path: "/photo/",
     lang: "en",
     tipo: "foto",
+    priceKind: "photo",
     title: "Photo Services in Washington | Creative's Den",
     description: "Photography for businesses, restaurants, and celebrations across Washington and the Pacific Northwest, with Dennis Espinoza.",
     h1: "Photo services for businesses and events",
     serviceName: "Photo services",
-    hero: "/media/bebida-barra-mazatlan.jpg",
-    extra: `<article><p>More on specific shoots: <a href="/contenido-restaurantes/">restaurants</a>, <a href="/quinceaneras/">quinceañeras</a>, and <a href="/bodas/">weddings</a>.</p></article>`,
+    hero: "/media/cocteles-tequila-bar-mazatlan-washington.webp",
+    extra: `<p>More on specific shoots: <a href="/contenido-restaurantes/">restaurants</a>, <a href="/quinceaneras/">quinceañeras</a>, and <a href="/bodas/">weddings</a>.</p>`,
     forWho: "Businesses and families in Washington and the Pacific Northwest that need photographs of the food, the product, the space, the team, or the celebration.",
     included: [
       "Photography at the business, on location, or at the event",
@@ -853,12 +940,12 @@ const LANES = [
       { q: "Are the photos on this page real?", a: "Yes. They are from shoots I have already done." },
       { q: "What do you shoot with?", a: "Sony A7 III and Panasonic Lumix S5II, S5, and S9." },
       { q: "Where do you work?", a: "Tacoma is home base. Elsewhere in Washington and the Pacific Northwest, travel is quoted up front." },
-      { q: "What does it cost?", a: "Quoted per project. I don't publish an hourly rate." },
+      { q: "What does it cost?", a: "Minimum $500 for us to come out. After that, the quote depends on hours on site, editing, deliverables, distance, and the kind of job. I don't publish an hourly rate." },
     ],
     images: [
-      { src: "/media/fotografia-mazatlan.jpg", alt: "Cocktail photographed at Mazatlan Mexican Restaurant in Graham", w: 1066, h: 1600 },
-      { src: "/media/quinceanera-vestido-rosa.jpg", alt: "Quinceañera in a pink dress during the ceremony in Washington", w: 1600, h: 899 },
-      { src: "/media/boda-pareja.jpg", alt: "Photograph of Martin and Fatima", w: 1600, h: 1066 },
+      "margarita-tequila-1800-mazatlan.webp",
+      "quinceanera-vestido-rosa-grupo-washington.webp",
+      "propuesta-matrimonio-corazon-luces.webp",
     ],
   },
   {
@@ -870,7 +957,7 @@ const LANES = [
     description: "Graphic design for local businesses: social graphics, flyers, and promotional pieces. Based in Washington, working across the Pacific Northwest.",
     h1: "Graphic design for your business",
     serviceName: "Graphic design",
-    hero: "/media/contenido-greenbridge.jpg",
+    hero: "/media/greenbridge-cafe-chef-redes-sociales.webp",
     forWho: "Businesses in Washington and the Pacific Northwest that need graphics that look like the business: social posts, stories, flyers, and promotional pieces. Dennis holds an Associate in Digital Design from Pierce College Fort Steilacoom.",
     included: [
       "Social graphics and story formats",
@@ -881,12 +968,12 @@ const LANES = [
       { q: "What tools do you design in?", a: "Adobe Photoshop, Illustrator, and InDesign." },
       { q: "Are the graphics on this page real work?", a: "Yes. They were made for Pimienta Bistro & Bar and Greenbridge Cafe, plus a Taste Washington story for a restaurant." },
       { q: "Can design be part of a bigger project?", a: "Yes. It can sit alongside photo, video, or digital marketing work." },
-      { q: "What does it cost?", a: "Quoted per project. I don't publish an hourly rate." },
+      { q: "What does it cost?", a: "Minimum $500 for us to come out. After that, the quote depends on hours on site, editing, deliverables, distance, and the kind of job. I don't publish an hourly rate." },
     ],
     images: [
-      { src: "/media/brunch-pimienta-bistro.jpg", alt: "Brunch graphic for Pimienta Bistro & Bar in Federal Way", w: 1600, h: 1600 },
-      { src: "/media/contenido-greenbridge.jpg", alt: "Graphic for Greenbridge Cafe in West Seattle", w: 1599, h: 1600 },
-      { src: "/media/historia-taste-wa.jpg", alt: "Vertical Taste Washington story made for a restaurant", w: 900, h: 1600 },
+      "pimienta-brunch-domingo-grafica.webp",
+      "greenbridge-cafe-chef-redes-sociales.webp",
+      "pimienta-vieiras-taste-washington-story.webp",
     ],
   },
   {
@@ -899,7 +986,7 @@ const LANES = [
     h1: "AI & SEO strategy for local businesses",
     serviceName: "AI & SEO strategy",
     hero: "/media/hero-landscape.jpg",
-    extra: `<article><p>Read first: <a href="/guias/como-aparecer-en-la-ia/">what AI looks at before it recommends a business</a> and <a href="/guias/como-salir-en-google-maps/">how to show up on Google Maps</a>.</p></article>`,
+    extra: `<p>Read first: <a href="/guias/como-aparecer-en-la-ia/">what AI looks at before it recommends a business</a> and <a href="/guias/como-salir-en-google-maps/">how to show up on Google Maps</a>.</p>`,
     forWho: "Local businesses that want to show up when customers search Google and Maps, and when they ask AI tools like ChatGPT, Claude, Gemini, and Perplexity.",
     included: [
       "A review of how the business appears on Google, Maps, and in AI answers",
@@ -909,21 +996,50 @@ const LANES = [
     ],
     faqs: [
       { q: "Can you guarantee a ranking?", a: "No. Nobody can. I fix what search engines and AI can read and confirm about the business." },
-      { q: "Is this the free audit?", a: "No. The free AI visibility audit is a separate offer, capped at 10 Hispanic businesses. This page is strategy work quoted per project." },
+      { q: "Is this the free audit?", a: "No. The free AI visibility audit is a separate offer for Hispanic business owners, capped at 10, and that page is in Spanish. This page is strategy work, with a $500 minimum to come out." },
       { q: "Do I need a website?", a: "No. I start with what exists: Google, Maps, social accounts, and a site if there is one." },
-      { q: "What does it cost?", a: "Quoted per project. I don't publish an hourly rate." },
+      { q: "What does it cost?", a: "Minimum $500 for us to come out. After that, the quote depends on hours on site, editing, deliverables, distance, and the kind of job. I don't publish an hourly rate." },
     ],
     images: [],
+  },
+  {
+    file: "website-development/index.html",
+    path: "/website-development/",
+    lang: "en",
+    tipo: "website-development",
+    priceKind: "web",
+    title: "Website Development in Washington | Creative's Den",
+    description: "Website development for local businesses in Washington. New sites and updates in WordPress, Wix, Squarespace, and Webflow.",
+    h1: "Website development for local businesses",
+    serviceName: "Website development",
+    hero: "/media/hero-marina.jpg",
+    forWho: "Local businesses in Washington and the Pacific Northwest that need a new website, or an update to the one they already have. You work directly with Dennis.",
+    included: [
+      "A new site, or updates to the site you already have",
+      "Pages set up in WordPress, Wix, Squarespace, or Webflow",
+      "Photos and business details that match what you show on Google and Maps",
+    ],
+    faqs: [
+      { q: "Which platforms do you build on?", a: "WordPress, Wix, Squarespace, and Webflow. We pick the one that fits the business before the work starts." },
+      { q: "Do you also handle the marketing?", a: "Yes, when the project needs it. This page is the website itself. Content, ads, and search strategy can be part of a larger job." },
+      { q: "Do you have to come to the business?", a: "A website can be built remotely. Tacoma is home base. If a visit is part of the job, travel is quoted up front." },
+      { q: "What does a website cost?", a: "Minimum $500 for us to come out. A website is quoted from the pages, the platform, and whether it is a new site or an update. I don't publish an hourly rate." },
+    ],
+    images: [
+      "pimienta-brunch-domingo-grafica.webp",
+      "greenbridge-cafe-logo.webp",
+    ],
   },
   {
     file: "contenido-restaurantes/index.html",
     path: "/contenido-restaurantes/",
     lang: "en",
     title: "Restaurant photo and video | Creative's Den",
-    description: "Photo, video, and social posts for restaurants. Real work for Pimienta, Mazatlan, and Greenbridge.",
+    description: "Photo, video, and social posts for restaurants. Real work for Pimienta, Greenbridge, and other Pacific Northwest restaurants.",
     h1: "Content that fills tables",
     serviceName: "Restaurant photo and video",
-    hero: "/media/platillo-emplatado.jpg",
+    priceKind: "both",
+    hero: "/media/plato-carne-restaurante-washington.webp",
     forWho: "Restaurants and cafes in Tacoma and Washington, especially Hispanic-owned, that need photos of the food, video of the room, and posts for social.",
     included: [
       "Photography of the food, the bar, and the room",
@@ -936,26 +1052,27 @@ const LANES = [
       "I deliver the photos and video for you to publish.",
     ],
     faqs: [
-      { q: "Which restaurants have you worked with?", a: "Among others: Pimienta Bistro & Bar in Federal Way, Mazatlan Mexican Restaurant in Graham, Greenbridge Cafe in West Seattle, and Don Lucho's in Seattle. Those are names only. I don't invent results." },
-      { q: "What was delivered?", a: "Pimienta has brunch graphics and social content. Mazatlan has photographs of the bar and the drinks. Greenbridge has graphics for the cafe." },
+      { q: "Which restaurants have you worked with?", a: "Pimienta Bistro & Bar in Federal Way, Greenbridge Cafe in West Seattle, Don Lucho's in Seattle, and other Pacific Northwest Mexican restaurants in Graham. Those Graham names stay private." },
+      { q: "What was delivered?", a: "Pimienta has social content, video, Stories, and Reels. Greenbridge has social content and video. Don Lucho's has a promotional video. The Graham restaurants have photo, video, and social content." },
       { q: "Can you come to my city?", a: "Yes, inside Washington. Travel is quoted up front." },
       { q: "Can you also check Google and AI?", a: "Yes. That is the free AI visibility audit for Hispanic businesses, capped at 10. The audit page is in Spanish." },
     ],
     images: [
-      { src: "/media/platillo-emplatado.jpg", alt: "Plated dish photographed by Creative's Den", w: 1066, h: 1600 },
-      { src: "/media/bebida-barra-mazatlan.jpg", alt: "Drink at the bar during the Mazatlan Mexican Restaurant shoot in Graham", w: 1600, h: 1066 },
-      { src: "/media/brunch-pimienta-bistro.jpg", alt: "Brunch graphic for Pimienta Bistro & Bar in Federal Way", w: 1600, h: 1600 },
+      "plato-carne-restaurante-washington.webp",
+      "cocteles-tequila-bar-mazatlan-washington.webp",
+      "pimienta-brunch-domingo-grafica.webp",
     ],
   },
   {
     file: "quinceaneras/index.html",
     path: "/quinceaneras/",
     lang: "en",
+    priceKind: "quince",
     title: "Quinceañera photographer in Washington | Creative's Den",
     description: "Quinceañera photo and video in Washington. Ceremony, party, and portraits with Dennis Espinoza, based in Tacoma.",
     h1: "Your quinceañera, the way you pictured it",
     serviceName: "Quinceañera photo and video in Washington",
-    hero: "/media/quinceanera-vestido-rosa.jpg",
+    hero: "/media/quinceanera-vestido-rosa-grupo-washington.webp",
     forWho: "Families in Washington who want photo and video of the quinceañera: the ceremony, the party, the cake, and the portraits. Tacoma is home base. I travel the state.",
     included: [
       "Coverage of the ceremony and the party",
@@ -970,13 +1087,13 @@ const LANES = [
     faqs: [
       { q: "Do you cover all of Washington?", a: "Yes. Seattle, Tacoma, Bellevue, Kent, Federal Way, Puyallup, Pierce County, and King County are in range when the date is open. Travel is quoted up front." },
       { q: "Is there video too?", a: "Yes, when we plan it from the start. It is not a surprise add-on the day of." },
-      { q: "What does a quinceañera cost?", a: "Quoted per project, based on hours and city. I don't publish an hourly rate." },
+      { q: "What does a quinceañera cost?", a: "A full day starts at $2,500, with set hours and set deliverables, including a final video up to about 1.5 hours. A final video of 2 hours or more is quoted separately. I don't publish an hourly rate." },
       { q: "Are the photos on this page real?", a: "Yes. They are quinceañeras I have already photographed in Washington." },
     ],
     images: [
-      { src: "/media/quinceanera-vestido-rosa.jpg", alt: "Quinceañera in a pink dress during the ceremony in Washington", w: 1600, h: 899 },
-      { src: "/media/evento-dsc01674.jpg", alt: "Quinceañera in a red and black dress on a bridge by the water in Washington", w: 1600, h: 899 },
-      { src: "/media/espacio-creativo.jpg", alt: "Quinceañera cake with the number 15", w: 899, h: 1600 },
+      "quinceanera-vestido-rosa-grupo-washington.webp",
+      "quinceanera-vestido-rojo-negro-muelle.webp",
+      "pastel-quinceanera-numero-15.webp",
     ],
   },
   {
@@ -988,7 +1105,7 @@ const LANES = [
     description: "Private chef dinners in Washington with Dennis Espinoza. Based in Tacoma. Travel is quoted before the date is booked.",
     h1: "Private chef services in Washington",
     serviceName: "Private chef services in Washington",
-    hero: "/media/platillo-emplatado.jpg",
+    hero: "/media/plato-carne-restaurante-washington.webp",
     forWho: "Hosts in Washington who want Dennis to cook for a private dinner or a small gathering. Tacoma is home. Seattle, Bellevue, and the rest of the state are welcome when the date works. This is not a restaurant takeover and it is not a marketing-agency offer.",
     included: [
       "A menu planned with you for that dinner",
@@ -1003,23 +1120,24 @@ const LANES = [
     faqs: [
       { q: "Where do you cook?", a: "Washington. Tacoma is the base. Travel outside Tacoma is quoted up front." },
       { q: "Can you handle dietary limits?", a: "Tell me about them when you write. If I can cook the dinner safely, it goes in the menu. If I can't, I'll say so." },
-      { q: "How much does a dinner cost?", a: "Quoted per dinner. I don't publish an hourly rate." },
+      { q: "How much does a dinner cost?", a: "Minimum $500 for us to come out. The dinner itself is quoted from the menu, the city, and the number of guests. I don't publish an hourly rate." },
       { q: "Is this the same as the free AI audit?", a: "No. Private chef dinners are booked through the contact form. The free AI audit is a separate offer for Hispanic business owners." },
     ],
     images: [
-      { src: "/media/platillo-emplatado.jpg", alt: "Plated entrée from Dennis Espinoza's culinary work", w: 1066, h: 1600 },
-      { src: "/media/foto-trabajo-dea03719.jpg", alt: "Cocktails photographed during a restaurant shoot", w: 1600, h: 1066 },
+      "plato-carne-restaurante-washington.webp",
+      "cocteles-botella-tequila-bar.webp",
     ],
   },
   {
     file: "bodas/index.html",
     path: "/bodas/",
     lang: "en",
+    priceKind: "both",
     title: "Wedding photographer in Washington | Creative's Den",
     description: "Wedding photo and video in Washington with Dennis Espinoza. Based in Tacoma, with travel quoted up front.",
     h1: "Weddings with a story, not just poses",
     serviceName: "Wedding photo and video in Washington",
-    hero: "/media/boda-pareja.jpg",
+    hero: "/media/propuesta-matrimonio-corazon-luces.webp",
     forWho: "Couples in Washington who want the wedding told in photo and video: the details, the family, and the day, not only a line of poses. Tacoma is home base.",
     included: [
       "Coverage of the ceremony and the party",
@@ -1034,12 +1152,12 @@ const LANES = [
     faqs: [
       { q: "Do you travel outside Tacoma?", a: "Yes, across Washington. Seattle, Bellevue, Kent, Federal Way, Puyallup, and Pierce and King counties are in range. Travel is quoted before the date is held." },
       { q: "Are the Martin and Fatima photos from a real wedding?", a: "They are real photos of that couple. I don't publish a guest count or an invented result." },
-      { q: "What does it cost?", a: "Quoted per project. There is no published hourly rate." },
+      { q: "What does it cost?", a: "Photo and video together is quoted from the hours, the city, and the coverage you pick. Minimum $500 for us to come out. I don't publish an hourly rate." },
       { q: "Do you also cover quinceañeras?", a: "Yes. That page is separate: quinceañera photo and video in Washington." },
     ],
     images: [
-      { src: "/media/boda-detalle-anillo.jpg", alt: "Ring detail from the Martin and Fatima wedding", w: 1066, h: 1600 },
-      { src: "/media/boda-pareja.jpg", alt: "Photograph of Martin and Fatima", w: 1600, h: 1066 },
+      "anillo-compromiso-mano-primer-plano.webp",
+      "propuesta-matrimonio-corazon-luces.webp",
     ],
   },
 ];
@@ -1049,7 +1167,7 @@ function guide(config, g) {
   <section class="band">
     <div class="container narrow stack">
       ${g.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
-      <p><a href="/free-audit/" data-audit-cta data-placement="guide">Request the free AI visibility audit</a></p>
+      <p><a href="/auditoria-ia/" data-audit-cta data-placement="guide">Auditoría gratis de visibilidad en IA</a> is for Hispanic business owners. That page is in Spanish, and the cap is 10.</p>
     </div>
   </section>`;
   return doc(config, {
@@ -1084,7 +1202,7 @@ const GUIDES = [
     paragraphs: [
       "A customer no longer only opens Google. They ask ChatGPT, Claude, Gemini, or Perplexity, and they also look at Maps. If those answers don't name you, they are naming someone else.",
       "AI does not guess your business. It leans on what is published and can be cross-checked: the business name, the city, what you sell, the site if you have one, social accounts, and what Google and Maps show. If the name changes between the listing, the sign, and Instagram, it is easier to get lost.",
-      "You don't need a perfect site to start. You need what already exists to say the same thing: who you are, where you are, and who you serve. In Tacoma, that includes the city and the kind of business, in words your customer would use.",
+      "You don't need a perfect site to start. You need what already exists to say the same thing: who you are, where you are, and who you serve. Across Washington and the Pacific Northwest, that includes the city and the kind of business, in words your customer would use.",
       "This guide does not replace a look at your own case. On the free audit I review the business together: all of AI, Google, and Maps, and I leave three fixes on one page. The cap is 10 Hispanic businesses. That page is in Spanish.",
     ],
   },
@@ -1111,7 +1229,6 @@ export function buildAll(config) {
     contact(config),
     services(config),
     auditoria(config),
-    freeAudit(config),
     gracias(config),
     notFound(config),
     ...LANES.map((item) => lane(config, item)),

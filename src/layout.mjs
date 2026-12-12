@@ -70,31 +70,45 @@ export function contactChips(config, { callClass = "js-call" } = {}) {
   return parts.join("");
 }
 
-// The seven services. One list feeds the nav dropdown, the homepage grid,
-// the /services/ cards, and the business schema.
+// One list feeds the nav dropdown, the homepage grid, the /services/ cards,
+// and the business schema.
 export const SERVICE_OFFERS = [
   { href: "/digital-marketing/", label: "Digital Marketing", blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI." },
-  { href: "/marketing-digital/", label: "Digital Marketing Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio." },
-  { href: "/video-para-negocios/", label: "Video Services", blurb: "Reels, business video, and event video, shot and edited for you." },
-  { href: "/photo/", label: "Photo Services", blurb: "Photography for businesses, food, and celebrations." },
-  { href: "/private-chef/", label: "Private Chef Services", blurb: "Private dinners. Travel is quoted before the date is booked." },
+  { href: "/marketing-digital-en-espanol/", label: "Digital Marketing in Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio." },
+  { href: "/video-para-negocios/", label: "Videography Services", blurb: "Reels, business video, and event video, shot and edited for you." },
+  { href: "/photo/", label: "Photography services", blurb: "Photography for businesses, food, and celebrations." },
+  { href: "/ai-seo/", label: "AI & Seo Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI." },
+  { href: "/website-development/", label: "Website Development", blurb: "Websites for local businesses, built or updated in WordPress, Wix, Squarespace, or Webflow." },
   { href: "/graphic-design/", label: "Graphic Design", blurb: "Social graphics, flyers, and promotional pieces that look like your business." },
-  { href: "/ai-seo/", label: "AI & SEO Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI." },
+  { href: "/private-chef/", label: "Private Chef Services", blurb: "Private dinners. Travel is quoted before the date is booked." },
 ];
-
-const SERVICES = SERVICE_OFFERS.map(({ href, label }) => [href, label]);
 
 function menuItem(path, href, label, className) {
   const active = href === path;
   return `<li><a href="${href}" class="${className}${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
 }
 
-function serviceMenu(path, className) {
-  const current = path === "/services/" || SERVICES.some(([href]) => href === path);
-  const items = SERVICES.map(([href, label]) => menuItem(path, href, label, className)).join("");
-  return `<li class="has-sub${current ? " is-current" : ""}">
-    <a href="/services/" class="${className}${path === "/services/" ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>Services</a>
+function servicesTop(path, className) {
+  const onService = path === "/services/" || SERVICE_OFFERS.some((item) => item.href === path && item.href !== "/marketing-digital-en-espanol/");
+  const items = SERVICE_OFFERS.map(({ href, label }) => menuItem(path, href, label, className)).join("");
+  return `<li class="has-sub${onService ? " is-current" : ""}">
+    <a href="/services/" class="${className}${onService ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>Services</a>
     <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show services">+</button>
+    <ul class="sub-menu services-menu">${items}</ul>
+  </li>`;
+}
+
+function moreMenu(path, className) {
+  const links = [
+    ["/portfolio/", "Portfolio"],
+    ["/about/", "About"],
+    ["/marketing-digital-en-espanol/", "Spanish"],
+  ];
+  const current = links.some(([href]) => href === path);
+  const items = links.map(([href, label]) => menuItem(path, href, label, className)).join("");
+  return `<li class="has-sub${current ? " is-current" : ""}">
+    <span class="${className} more-label${current ? " active" : ""}">More</span>
+    <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show more">+</button>
     <ul class="sub-menu">${items}</ul>
   </li>`;
 }
@@ -103,19 +117,22 @@ function siteMenu(path, { footer = false } = {}) {
   const className = footer ? "footer-link" : "nav-link";
   return [
     menuItem(path, "/", "Home", className),
-    menuItem(path, "/portfolio/", "Portfolio", className),
-    serviceMenu(path, className),
-    menuItem(path, "/about/", "About", className),
+    servicesTop(path, className),
     menuItem(path, "/contact/", "Contact", className),
-    footer ? menuItem(path, "/free-audit/", "Free Audit", className) : "",
+    moreMenu(path, className),
   ].join("");
 }
 
-function nav(path) {
+function brandMark(lang) {
+  const alt = lang === "es" ? "Creative's Den — inicio" : "Creative's Den — home";
+  return `<a href="/" class="brand-link" aria-label="${alt}"><img class="brand-mark" src="/creatives-den-logo-insignia.png" alt="${alt}" width="80" height="67"></a>`;
+}
+
+function nav(path, lang) {
   return `<nav class="navbar" id="navbar">
     <div class="nav-container">
       <div class="logo">
-        <a href="/" class="brand-link" aria-label="Creative's Den home"><img class="brand-mark" src="/Badge-white.png" alt="" width="80" height="67"></a>
+        ${brandMark(lang)}
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
         <span></span><span></span><span></span>
@@ -158,8 +175,8 @@ export function businessSchema(config) {
   return data;
 }
 
-export function serviceSchema(config, { name, path, lang }) {
-  return {
+export function serviceSchema(config, { name, path, lang, description }) {
+  const data = {
     "@context": "https://schema.org",
     "@type": "Service",
     name,
@@ -169,9 +186,25 @@ export function serviceSchema(config, { name, path, lang }) {
       "@type": "ProfessionalService",
       name: "Creative's Den",
       url: abs(config.SITE_URL, "/"),
+      founder: {
+        "@type": "Person",
+        name: "Dennis Espinoza",
+        url: abs(config.SITE_URL, "/about/"),
+        jobTitle: "Marketer",
+        knowsLanguage: ["en", "es"],
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Tacoma",
+        addressRegion: "WA",
+        addressCountry: "US",
+      },
+      areaServed: ["Tacoma, WA", "Pierce County, WA", "Washington"],
     },
-    areaServed: ["Tacoma, WA", "Washington"],
+    areaServed: ["Tacoma, WA", "Pierce County, WA", "Washington"],
   };
+  if (description) data.description = description;
+  return data;
 }
 
 function jsonLdScripts(blocks) {
@@ -186,6 +219,29 @@ function gaSnippet(config) {
   if (!id) return "";
   return `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(id)}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(id)});</script>`;
+}
+
+function footerCta(config, path, lang) {
+  const core = new Set(["/", "/portfolio/", "/services/", "/about/", "/contact/", ...SERVICE_OFFERS.map((item) => item.href)]);
+  if (!core.has(path)) return "";
+  const c = contacts(config);
+  const es = lang === "es";
+  const title = es ? "¿Listo para empezar?" : "Ready to Get Started?";
+  const text = es
+    ? "Cuéntame del proyecto. Marketing, video, foto, un sitio web, diseño o una cena privada."
+    : "Tell me about the project. Marketing, video, photo, a website, design, or a private dinner.";
+  const label = es ? "Contáctame ahora" : "Start Creating Now";
+  return `<div class="footer-cta">
+    <div class="offer-panel">
+      <div class="offer-close">
+        <div>
+          <h2>${esc(title)}</h2>
+          <p>${esc(text)}</p>
+        </div>
+        <a class="btn btn-primary js-call" data-call="${c.phoneReady ? "ready" : "pending"}" href="${esc(c.phoneHref)}"><span>${esc(label)}</span></a>
+      </div>
+    </div>
+  </div>`;
 }
 
 export function renderDocument({
@@ -241,15 +297,16 @@ ${jsonLdScripts(jsonLd)}
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="mast">
-${nav(path)}
+${nav(path, lang)}
 </header>
 <main id="content">
 ${body}
 </main>
+${footerCta(config, path, lang)}
 <footer class="footer">
   <div class="container">
     <div class="footer-bar">
-      <a href="/" class="brand-link" aria-label="Creative's Den home"><img class="brand-mark" src="/Badge-white.png" alt="" width="80" height="67"></a>
+      ${brandMark(lang)}
       <ul class="footer-menu">${footerMenu}</ul>
     </div>
     <div class="footer-bottom">

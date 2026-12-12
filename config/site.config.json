@@ -20,7 +20,7 @@
     "publicContact": "Phone is set. Do not print the number as a label. Use a Contact me now button. Leave email, instagram, and facebook empty and do not show placeholder chips.",
     "whatsapp": "Set a number only if Dennis approves WhatsApp. \"no\" hides the button.",
     "ga": "Paste the GA4 measurement ID when Dennis provides one. Events already fire to dataLayer.",
-    "price": "showStartingPrice stays false until Dennis approves public starting-price copy.",
+    "price": "Public copy is a $500 minimum to come out, plus the approved photo, video, and quinceañera signals. Never publish an hourly rate or 'most start at $500'.",
     "leadMagnet": "Do not publish the checklist until Dennis approves the content."
   }
 }

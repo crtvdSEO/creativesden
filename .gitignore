@@ -35,5 +35,8 @@ Antonio/
 # Local form-preview captures
 preview-leads/
 
+# Local conversion tooling
+.pytools/
+
 # Local downloaded/export archives
 *.zip

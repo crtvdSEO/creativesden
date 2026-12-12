@@ -10,8 +10,12 @@ const redirects = new Map([
   ["/services.html", "/services/"],
   ["/portfolio.html", "/portfolio/"],
   ["/contact.html", "/contact/"],
-  ["/marketing-en-espanol", "/marketing-digital/"],
-  ["/marketing-en-espanol/", "/marketing-digital/"],
+  ["/marketing-en-espanol", "/marketing-digital-en-espanol/"],
+  ["/marketing-en-espanol/", "/marketing-digital-en-espanol/"],
+  ["/marketing-digital", "/marketing-digital-en-espanol/"],
+  ["/marketing-digital/", "/marketing-digital-en-espanol/"],
+  ["/free-audit", "/auditoria-ia/"],
+  ["/free-audit/", "/auditoria-ia/"],
 ]);
 const types = {
   ".html": "text/html; charset=utf-8",
