@@ -29,21 +29,62 @@ function validPhone(value) {
   return (value.trim().match(/\d/g) || []).length >= 7;
 }
 
+function showFormError(el, text) {
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add("error");
+}
+
+function formPayload(form) {
+  const data = {};
+  for (const [key, value] of new FormData(form).entries()) {
+    if (typeof value !== "string" || key === "cd_hp" || key === "company_website") continue;
+    data[key] = value;
+  }
+  if (data.email) data._replyto = data.email;
+  return data;
+}
+
+function rejectIfSpam(form) {
+  const trap = form.querySelector("[name=cd_hp], [name=company_website]");
+  const opened = Number(form.querySelector("[name=cd_opened]")?.value || 0);
+  const tooFast = opened > 0 && Date.now() - opened < 1200;
+  if (tooFast || (trap && trap.value.trim())) throw new Error("blocked");
+}
+
+function deliverForm(form) {
+  rejectIfSpam(form);
+  const email = form.querySelector("[name=email]");
+  let reply = form.querySelector("[name=_replyto]");
+  if (!reply) {
+    reply = document.createElement("input");
+    reply.type = "hidden";
+    reply.name = "_replyto";
+    form.appendChild(reply);
+  }
+  if (email) reply.value = email.value.trim();
+  if (isLocal()) return sendForm(form);
+  form.querySelectorAll("[name=cd_opened], [name=cd_hp], [name=company_website]").forEach((field) => {
+    field.disabled = true;
+  });
+  form.submit();
+  return new Promise(() => {});
+}
+
 async function sendForm(form) {
-  const trap = form.querySelector("[name=company_website]");
-  if (trap && trap.value) return;
-  const endpoint = isLocal()
-    ? "/api/lead-preview"
-    : `https://formsubmit.co/ajax/${encodeURIComponent(window.CD_NOTIFY || "")}`;
+  rejectIfSpam(form);
+  const endpoint = "/api/lead-preview";
   const button = form.querySelector("button[type=submit]");
   if (button) button.disabled = true;
   const response = await fetch(endpoint, {
     method: "POST",
-    body: new FormData(form),
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(formPayload(form)),
   });
-  if (!response.ok) throw new Error("send failed");
-  return response;
+  const data = await response.json().catch(() => ({}));
+  const accepted = response.ok && data.success !== "false" && data.success !== false && data.ok !== false;
+  if (!accepted) throw new Error(data.message || "send failed");
+  return data;
 }
 
 function paintAudit(taken, cap) {
@@ -235,6 +276,9 @@ function setupVideo() {
 }
 
 function setupForms() {
+  document.querySelectorAll("[name=cd_opened]").forEach((field) => {
+    field.value = String(Date.now());
+  });
   const tipo = new URLSearchParams(location.search).get("tipo");
   const contact = document.getElementById("contactForm");
   if (contact && tipo) {
@@ -244,16 +288,20 @@ function setupForms() {
   contact?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = document.getElementById("formMessage");
+    if (message) message.classList.remove("error");
     if (!validEmail(contact.email.value) || !validPhone(contact.phone.value)) {
-      message.textContent = "Enter a valid email and phone number.";
+      showFormError(message, "Enter a valid email and phone number.");
       return;
     }
     try {
-      await sendForm(contact);
+      const sent = deliverForm(contact);
       track("contact_form_submit", { project_type: contact.service.value });
-      location.assign(sameHostPath(contact.querySelector("[name=_next]").value));
+      if (isLocal()) {
+        await sent;
+        location.assign(sameHostPath(contact.querySelector("[name=_next]").value));
+      }
     } catch {
-      message.textContent = "I couldn't send the message. Try again.";
+      showFormError(message, "I couldn't send the message. Try again.");
       contact.querySelector("button[type=submit]").disabled = false;
     }
   });
@@ -275,19 +323,22 @@ function setupForms() {
     );
     const agenciaFlag = document.getElementById("agenciaFlag").value;
     try {
-      await sendForm(audit);
+      const sent = deliverForm(audit);
       const eventName = audit.dataset.mode === "waitlist" ? "waitlist_submit" : "audit_form_submit";
       track(eventName, {
         tipo: document.getElementById("tipo").value,
         ciudad: document.getElementById("ciudad").value,
         agencia_flag: agenciaFlag,
       });
-      location.assign(sameHostPath(document.getElementById("auditNext").value));
+      if (isLocal()) {
+        await sent;
+        location.assign(sameHostPath(document.getElementById("auditNext").value));
+      }
     } catch {
       const auditLang = document.querySelector("[data-audit-root]")?.dataset.lang;
-      message.textContent = auditLang === "en"
+      showFormError(message, auditLang === "en"
         ? "I couldn't send the request. Try again."
-        : "No pude enviar la solicitud. Intenta otra vez.";
+        : "No pude enviar la solicitud. Intenta otra vez.");
       audit.querySelector("button[type=submit]").disabled = false;
     }
   });
@@ -297,21 +348,13 @@ function setupThanks() {
   const copy = document.getElementById("thanks-copy");
   if (!copy) return;
   const origen = new URLSearchParams(location.search).get("origen");
-  const heading = document.getElementById("thanks-heading");
-  const back = document.getElementById("thanks-back");
-  if (origen === "audit") {
+  document.documentElement.lang = "en";
+  if (origen === "audit" || origen === "auditoria") {
     copy.textContent = "I got your request. I'll be in touch soon to confirm your spot.";
-  } else if (origen === "audit-waitlist") {
+  } else if (origen === "audit-waitlist" || origen === "waitlist") {
     copy.textContent = "I got your request for the waitlist. I'll let you know when the next group opens.";
-  } else if (origen === "auditoria" || origen === "waitlist") {
-    document.documentElement.lang = "es";
-    if (heading) heading.textContent = "¡Listo!";
-    if (back) back.textContent = "Volver al inicio";
-    copy.textContent = origen === "waitlist"
-      ? "Recibí tu solicitud para la lista de espera. Te aviso cuando abra el siguiente grupo."
-      : "Recibí tu solicitud. Te contacto pronto para confirmar tu lugar.";
   } else {
-    copy.textContent = "I got your message. I'll be in touch soon.";
+    copy.textContent = "I got your message. I'll read it and be in touch soon.";
   }
 }
 

@@ -11,6 +11,16 @@ body::before { animation: none; }
   height: 1px;
   overflow: hidden;
 }
+.form-message.error {
+  display: block;
+  margin-top: 0.5rem;
+  color: #ffb4b4;
+  background: rgba(120, 20, 30, 0.55);
+  border: 1px solid rgba(255, 120, 120, 0.45);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -619,11 +629,31 @@ main > .band:first-child { padding-top: 4.75rem; }
 .reel { max-height: 70vh; object-fit: contain; background: #000; }
 .thanks { min-height: 50vh; }
 .sign { color: #fff; }
+.site-hero.thanks h1,
+.site-hero.thanks p,
+.site-hero.thanks .sign,
+.site-hero.thanks #thanks-heading,
+.site-hero.thanks #thanks-copy,
+.site-hero.thanks #thanks-back,
+.site-hero.thanks #thanks-back span {
+  color: #fff;
+}
+.site-hero.thanks #thanks-back.btn.btn-primary {
+  color: #fff;
+  border-radius: 8px;
+  padding: 1rem 2.25rem;
+  line-height: 1.25;
+}
+.site-hero.thanks #thanks-back.btn.btn-primary span {
+  color: #fff;
+}
 .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
 .form-group select option { color: #111; background: #fff; }
 .contact-form .form-group input,
 .contact-form .form-group select,
 .contact-form .form-group textarea { font-size: 16px; }
+.contact-form select { color-scheme: dark; }
+#contactForm { scroll-margin-top: 5.5rem; }
 .contact-form .form-group input:focus-visible,
 .contact-form .form-group select:focus-visible,
 .contact-form .form-group textarea:focus-visible,
@@ -667,7 +697,38 @@ a:focus-visible {
   .offer-cards { grid-template-columns: 1fr; gap: 1rem; }
   .offer-cards .offer-item { border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; }
   .offer-close { flex-direction: column; align-items: stretch; }
-  .hero-title { font-size: clamp(1.45rem, 7vw, 2rem); }
+  .lead-sub { font-size: 1rem; }
+  .home-hero .hero-title,
+  .page-lead h1,
+  .page-hero h1,
+  .hero-title {
+    font-size: clamp(1.5rem, 7.2vw, 1.9rem);
+    line-height: 1.2;
+  }
+  .home-hero .hero-title span,
+  #offer-title span { white-space: normal; }
+  #offer-title { font-size: clamp(1.25rem, 5.8vw, 1.6rem); line-height: 1.2; }
+  .work-copy h2,
+  .bio-copy h2,
+  .contact-copy h2,
+  .lane-card h2,
+  .offer-head h2,
+  .offer-close h2,
+  #formulario .offer-head h2 {
+    font-size: 1.35rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+  .offer-item h3 { font-size: 1.28rem; }
+  .work-blurb,
+  .offer-item p,
+  .lane-card p,
+  .lane-card li,
+  .bio-copy p,
+  .contact-copy p { font-size: 1rem; }
+  .work-cell { animation: none; }
+  .hero-buttons .btn { max-width: none; width: auto; }
+  .site-hero.page-hero.contact-hero { min-height: 0; padding: 5.25rem 1rem 1.35rem; }
   .sticky-cta {
     display: grid;
     grid-template-columns: 1fr;
@@ -860,7 +921,10 @@ a:focus-visible {
   line-height: 1.15;
   text-transform: uppercase;
 }
-.bio-copy h2 { font-size: clamp(0.75rem, 4.9cqi, 1.7rem); }
+.bio-copy h2 { font-size: clamp(1.2rem, 4.9cqi, 1.7rem); }
+@media (max-width: 800px) {
+  .bio-copy h2 { font-size: 1.35rem; }
+}
 .bio-copy p, .contact-copy p, .lane-panel p, .lane-panel li, .client-board span {
   color: rgba(255, 255, 255, 0.9);
 }

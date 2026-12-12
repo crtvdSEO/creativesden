@@ -17,7 +17,7 @@
     "domain": "Stay on creativesden.vercel.app until Dennis chooses a domain he controls. Do not use the unrelated agency domain.",
     "spots": "AUDIT_SPOTS_TAKEN must be the real number of free audits already accepted. At 10 the form becomes a waitlist. Do not invent scarcity.",
     "notify": "NOTIFY_EMAIL is the inbox already wired on the contact form. Confirm before changing it.",
-    "publicContact": "Phone is set. Do not print the number as a label. Use a Contact me now button. Leave email, instagram, and facebook empty and do not show placeholder chips.",
+    "publicContact": "Do not publish the phone number as visible copy on the site. It stays on the Google Business Profile. Homepage hero and footer CTAs go to the contact form; the mobile sticky bar may use tel: without showing the digits.",
     "whatsapp": "Set a number only if Dennis approves WhatsApp. \"no\" hides the button.",
     "ga": "Paste the GA4 measurement ID when Dennis provides one. Events already fire to dataLayer.",
     "price": "Public copy is a $500 minimum to come out, plus the approved photo, video, and quinceañera signals. Never publish an hourly rate or 'most start at $500'.",

@@ -128,9 +128,10 @@ function auditCta(placement, label = "Quiero mi auditoría gratis de visibilidad
 
 function honeypot() {
   return `<div class="hp" aria-hidden="true">
-    <label for="company_website">Company website</label>
-    <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off">
-  </div>`;
+    <label for="cd_hp">Leave this blank</label>
+    <input id="cd_hp" name="cd_hp" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  <input type="hidden" name="cd_opened" value="">`;
 }
 
 function doc(config, page) {
@@ -140,8 +141,8 @@ function doc(config, page) {
   };
 }
 
-function siteHero(image, alt, inner, home = false) {
-  return `<section class="site-hero${home ? " home-hero" : " page-hero"}">
+function siteHero(image, alt, inner, home = false, extra = "") {
+  return `<section class="site-hero${home ? " home-hero" : " page-hero"}${extra ? ` ${extra}` : ""}">
     <img class="hero-photo" src="${image}" alt="${esc(alt)}" width="1800" height="1350"${home ? ' fetchpriority="high"' : ""} decoding="async">
     <div class="hero-overlay"></div>
     <div class="hero-content">${inner}</div>
@@ -193,18 +194,15 @@ function workPanel({ helpHref = "/services/", helpCta = "Get Creative" } = {}) {
   </section>`;
 }
 
-function contactNow(config, className) {
-  const digits = String(config.phone || "").replace(/[^\d+]/g, "");
-  const href = digits ? `tel:${digits}` : "/contact/";
-  const ready = digits ? "ready" : "pending";
-  return `<a class="${className} js-call" data-call="${ready}" href="${href}"><span>Start Creating Today</span></a>`;
+function contactNow(className) {
+  return `<a class="${className}" href="/contact/#contactForm"><span>Start Creating Today</span></a>`;
 }
 
 function home(config) {
   const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span>Is your digital marketing</span><span>up to date for the AI era?</span></h1>
       <p class="lead-sub">Video, photo, advertising, and digital content in English and Spanish. For businesses that need a clean digital footprint, to be found online and in AI answers, and for family events and gatherings across Washington.</p>
       <div class="hero-buttons">
-        ${contactNow(config, "btn btn-primary")}
+        ${contactNow("btn btn-primary")}
       </div>`, true)}
   ${workPanel()}
   <section class="offer-module" aria-labelledby="offer-title">
@@ -316,7 +314,7 @@ function portfolio(config) {
 function contact(config) {
   const next = abs(config.SITE_URL, "/gracias/?origen=contacto");
   const body = `${siteHero("/media/hero-marina.jpg", "", `<h1><span>Tell me about</span><span>the project</span></h1>
-      ${reachOutSteps()}`)}
+      ${reachOutSteps()}`, false, "contact-hero")}
   <section class="offer-module">
     <div class="offer-panel contact-panel">
       <div class="contact-copy">
@@ -673,17 +671,17 @@ function freeAudit(config) {
 
 function gracias(config) {
   const body = `${siteHero("/media/hero-museum.jpg", "", `<div class="container narrow">
-      <h1 id="thanks-heading">Got it</h1>
-      <p id="thanks-copy">I got your message. I'll be in touch soon.</p>
+      <h1 id="thanks-heading">Thank you</h1>
+      <p id="thanks-copy">I got your message. I'll read it and be in touch soon.</p>
       <p class="sign">— Dennis</p>
-      <p><a id="thanks-back" href="/">Back home</a></p>
-    </div>`)}`;
+      <p><a id="thanks-back" class="btn btn-primary" href="/"><span>Back home</span></a></p>
+    </div>`, false, "thanks")}`;
   return doc(config, {
     file: "gracias/index.html",
     path: "/gracias/",
     lang: "en",
-    title: "Got it | Creative's Den",
-    description: "I got your message. I'll be in touch soon.",
+    title: "Thank you | Creative's Den",
+    description: "I got your message. I'll read it and be in touch soon.",
     sitemap: false,
     robots: "noindex,follow",
     body,

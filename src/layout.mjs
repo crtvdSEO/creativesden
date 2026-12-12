@@ -53,11 +53,9 @@ function chip(href, label, ready, extra = "") {
   return `<a class="${cls}" href="${esc(href)}"${rel} ${extra}>${esc(label)}</a>`;
 }
 
-export function contactChips(config, { callClass = "js-call" } = {}) {
+export function contactChips(config) {
   const c = contacts(config);
-  const callAttr = `class="${c.phoneReady ? "contact-chip js-call" : "contact-chip js-call dennis-todo"}" data-call="${c.phoneReady ? "ready" : "pending"}"`;
   const parts = [
-    `<a ${callAttr} href="${esc(c.phoneHref)}">${esc(c.phoneLabel)}</a>`,
     chip(c.emailHref, c.emailLabel, c.emailReady),
     chip(c.igHref, c.igLabel, c.igReady),
     chip(c.fbHref, c.fbLabel, c.fbReady),
@@ -166,7 +164,6 @@ export function businessSchema(config) {
       })),
     ],
   };
-  if (c.phoneReady) data.telephone = c.phone;
   if (c.emailReady) data.email = c.email;
   const sameAs = [];
   if (c.igReady) sameAs.push(c.instagram);
@@ -221,10 +218,18 @@ function gaSnippet(config) {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(id)});</script>`;
 }
 
+function stickyCta(config) {
+  const c = contacts(config);
+  const href = c.phoneReady ? c.phoneHref : "/contact/#contactForm";
+  const callAttrs = c.phoneReady ? ' class="js-call" data-call="ready"' : "";
+  return `<div class="sticky-cta" role="region" aria-label="Quick actions">
+  <a href="${esc(href)}"${callAttrs}>Contact me now</a>
+</div>`;
+}
+
 function footerCta(config, path, lang) {
   const core = new Set(["/", "/portfolio/", "/services/", "/about/", "/contact/", ...SERVICE_OFFERS.map((item) => item.href)]);
   if (!core.has(path)) return "";
-  const c = contacts(config);
   const es = lang === "es";
   const title = es ? "¿Listo para empezar?" : "Ready to Get Started?";
   const text = es
@@ -238,7 +243,7 @@ function footerCta(config, path, lang) {
           <h2>${esc(title)}</h2>
           <p>${esc(text)}</p>
         </div>
-        <a class="btn btn-primary js-call" data-call="${c.phoneReady ? "ready" : "pending"}" href="${esc(c.phoneHref)}"><span>${esc(label)}</span></a>
+        <a class="btn btn-primary" href="/contact/#contactForm"><span>${esc(label)}</span></a>
       </div>
     </div>
   </div>`;
@@ -258,7 +263,6 @@ export function renderDocument({
   const canonical = abs(config.SITE_URL, path);
   const image = abs(config.SITE_URL, ogImage);
   const locale = lang === "es" ? "es_US" : "en_US";
-  const c = contacts(config);
   const footerMenu = siteMenu(path, { footer: true });
 
   return `<!DOCTYPE html>
@@ -315,9 +319,7 @@ ${footerCta(config, path, lang)}
     </div>
   </div>
 </footer>
-<div class="sticky-cta" role="region" aria-label="Quick actions">
-  <a class="${c.phoneReady ? "js-call" : "js-call dennis-todo"}" data-call="${c.phoneReady ? "ready" : "pending"}" href="${esc(c.phoneHref)}">Contact me now</a>
-</div>
+${stickyCta(config)}
 <script>window.CD_NOTIFY=${JSON.stringify(String(config.NOTIFY_EMAIL || ""))};</script>
 <script type="module" src="/site.js"></script>
 </body>
