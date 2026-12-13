@@ -824,6 +824,17 @@ a:focus-visible {
   z-index: 40;
 }
 .has-sub.is-open > .sub-menu { display: grid; }
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  .nav-menu > .has-sub.is-open::after {
+    content: "";
+    position: absolute;
+    z-index: 39;
+    top: calc(100% - 2px);
+    right: 0;
+    height: calc(0.85rem + 6px);
+    width: var(--sub-bridge, 15rem);
+  }
+}
 .services-menu {
   width: min(36rem, calc(100vw - 2.5rem));
   grid-template-columns: 1fr 1fr;

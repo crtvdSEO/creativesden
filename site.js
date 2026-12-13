@@ -145,32 +145,65 @@ function setupNav() {
   const toggle = document.getElementById("navToggle");
   const menu = document.getElementById("navMenu");
   const navbar = document.getElementById("navbar");
+  const hoverQuery = window.matchMedia("(min-width: 769px) and (hover: hover) and (pointer: fine)");
   toggle?.addEventListener("click", () => {
     const open = menu.classList.toggle("active");
     toggle.classList.toggle("active", open);
     toggle.setAttribute("aria-expanded", String(open));
     document.body.classList.toggle("menu-open", open);
   });
+  function setSub(item, open, pinned) {
+    item.classList.toggle("is-open", open);
+    if (open && pinned) item.dataset.pinned = "true";
+    else delete item.dataset.pinned;
+    const control = item.querySelector(".sub-toggle");
+    if (!control) return;
+    control.setAttribute("aria-expanded", String(open));
+    control.textContent = open ? "–" : "+";
+    if (!open || !item.closest(".nav-menu")) return;
+    const panel = item.querySelector(".sub-menu");
+    const width = panel?.getBoundingClientRect().width || 0;
+    if (width) item.style.setProperty("--sub-bridge", `${Math.ceil(width)}px`);
+  }
   function closeSubs(except) {
     document.querySelectorAll(".has-sub.is-open").forEach((item) => {
       if (item === except) return;
-      item.classList.remove("is-open");
-      const control = item.querySelector(".sub-toggle");
-      if (!control) return;
-      control.setAttribute("aria-expanded", "false");
-      control.textContent = "+";
+      setSub(item, false, false);
     });
+  }
+  function hoverOpen(event) {
+    return hoverQuery.matches && event.pointerType !== "touch";
   }
   document.querySelectorAll(".sub-toggle").forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       const item = button.closest(".has-sub");
-      const open = !item.classList.contains("is-open");
-      closeSubs(open ? item : null);
-      item.classList.toggle("is-open", open);
-      button.setAttribute("aria-expanded", String(open));
-      button.textContent = open ? "–" : "+";
+      if (item.classList.contains("is-open") && item.dataset.pinned === "true") {
+        setSub(item, false, false);
+        return;
+      }
+      closeSubs(item);
+      setSub(item, true, true);
+    });
+  });
+  menu?.querySelectorAll(":scope > .has-sub").forEach((item) => {
+    item.addEventListener("pointerenter", (event) => {
+      if (!hoverOpen(event)) return;
+      closeSubs(item);
+      if (!item.classList.contains("is-open")) setSub(item, true, false);
+    });
+    item.addEventListener("pointerleave", (event) => {
+      if (!hoverOpen(event)) return;
+      if (item.dataset.pinned === "true") return;
+      setSub(item, false, false);
+    });
+  });
+  hoverQuery.addEventListener("change", () => {
+    if (hoverQuery.matches) return;
+    menu?.querySelectorAll(":scope > .has-sub").forEach((item) => {
+      if (item.dataset.pinned === "true") return;
+      setSub(item, false, false);
     });
   });
   document.addEventListener("click", (event) => {
