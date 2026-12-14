@@ -5,6 +5,7 @@ import {
   abs,
   businessSchema,
   esc,
+  reviewModule,
   SERVICE_OFFERS,
   renderDocument,
   serviceSchema,
@@ -100,9 +101,9 @@ function media(file, lang = "en") {
 }
 
 function shot(src, alt, w, h, category) {
-  return `<a class="portfolio-item" data-category="${category}" href="${src}">
+  return `<figure class="portfolio-item" data-category="${category}">
     <img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async">
-  </a>`;
+  </figure>`;
 }
 
 function steps(items) {
@@ -126,10 +127,10 @@ function auditCta(placement, label = "Quiero mi auditoría gratis de visibilidad
   return `<a class="btn btn-primary" href="/auditoria-ia/" data-audit-cta data-placement="${placement}"><span>${esc(label)}</span></a>`;
 }
 
-function honeypot() {
+function honeypot(id = "cd_hp") {
   return `<div class="hp" aria-hidden="true">
-    <label for="cd_hp">Leave this blank</label>
-    <input id="cd_hp" name="cd_hp" type="text" tabindex="-1" autocomplete="off">
+    <label for="${id}">Leave this blank</label>
+    <input id="${id}" name="cd_hp" type="text" tabindex="-1" autocomplete="off">
   </div>
   <input type="hidden" name="cd_opened" value="">`;
 }
@@ -171,15 +172,40 @@ function reachOutStepsSpanish() {
 
 // Service cards shared by the homepage grid and the /services/ cards.
 // The mountain line belongs to these cards only.
+function offerCard({ href, label, blurb, cta = false }) {
+  const more = cta ? `<span class="offer-cta"><span>Learn more</span></span>` : "";
+  return `<a class="offer-item" href="${href}">${mountainLine()}<h3>${esc(label)}</h3><p>${esc(blurb)}</p>${more}</a>`;
+}
+
 function offerItems() {
-  return SERVICE_OFFERS.map(
-    ({ href, label, blurb }) => `<a class="offer-item" href="${href}">${mountainLine()}<h3>${esc(label)}</h3><p>${esc(blurb)}</p></a>`
-  ).join("\n        ");
+  const cards = [
+    {
+      href: "/digital-marketing/",
+      label: "Digital Marketing",
+      blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI.",
+      cta: true,
+    },
+    ...SERVICE_OFFERS.map((item) => ({ ...item, cta: true })),
+  ];
+  return cards.map((item) => offerCard(item)).join("\n        ");
+}
+
+function homeOfferItems() {
+  const cards = [
+    {
+      href: "/digital-marketing/",
+      label: "Digital Marketing",
+      blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI.",
+      cta: true,
+    },
+    ...SERVICE_OFFERS.filter((item) => item.href !== "/private-chef/").map((item) => ({ ...item, cta: true })),
+    { href: "/services/", label: "View all", blurb: "See every service." },
+  ];
+  return cards.map((item) => offerCard(item)).join("\n        ");
 }
 
 // The two floating cards: "Who am I?" and "How can we help?".
-function workPanel({ helpHref = "/services/", helpCta = "Get Creative" } = {}) {
-  const ring = media("anillo-compromiso-mano-primer-plano.webp");
+function workPanel({ helpHref = "/services/", helpCta = "Start Creating Today" } = {}) {
   return `<section class="work-module" aria-label="About and services">
     <div class="work-panel">
       <a class="work-cell" href="/about/">
@@ -187,7 +213,7 @@ function workPanel({ helpHref = "/services/", helpCta = "Get Creative" } = {}) {
         <span class="work-copy"><h2>Who am I?</h2><span class="work-blurb">I am a bilingual marketer based in Tacoma with 10+ years in marketing, social media management, content creating, and kitchens. You work directly with me once we get started.</span><span class="work-more"><span>Read more</span></span></span>
       </a>
       <a class="work-cell" href="${helpHref}">
-        <img src="${ring.src}" alt="${esc(ring.alt)}" width="${ring.w}" height="${ring.h}">
+        <img src="/media/how-we-help.jpg" alt="Dennis Espinoza holding a Nikon camera in low light" width="1600" height="1064">
         <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">Digital marketing in English and Spanish, videography, photography, AI and SEO strategy, website development, graphic design, and private chef dinners. Tell me what you need and I'll quote the project.</span><span class="work-more"><span>${esc(helpCta)}</span></span></span>
       </a>
     </div>
@@ -211,8 +237,9 @@ function home(config) {
         <h2 id="offer-title"><span>What type of digital marketing</span><span>services do we help with?</span></h2>
       </header>
       <div class="offer-grid">
-        ${offerItems()}
+        ${homeOfferItems()}
       </div>
+      ${trustModules()}
     </div>
   </section>`;
   return doc(config, {
@@ -230,16 +257,15 @@ function home(config) {
 
 function about(config) {
   const clients = [
-    ["Telemundo Oklahoma", "Camera footage for broadcast report on Periko the Artist", "https://www.facebook.com/share/v/1eFDcHuHoh/"],
-    ["Pimienta Bistro & Bar", "Social media content, video, Stories and Reels. 11k views monthly, 500+ Google reviews", "https://www.pimientabistro.com/"],
-    ["Greenbridge Cafe", "Social media content and video, through closure", "https://www.greenbridgecafe.com/"],
-    ["Don Lucho's", "Promotional video, 30,000+ YouTube and social media views", "https://youtu.be/10Dco0yK2gw"],
-    ["Sav-On Insurance", "Social media management and posting, later acquired by YourPolicy", "https://www.sav-on.com/"],
-    ["PNW Mexican Restaurants, Graham", "Photo, video, and social content, names kept private", ""],
-    ["Quinceañeras", "Photo and video coverage, 8 celebrations since 2021, hours of on-site shooting and editing, thousands of photos taken", ""],
-    ["YourPolicy", "Blog hero image design across 25+ pages", "https://your-policy.com/news/"],
-    ["Antonio's Vine Landscaping", "Website, social media management, steady growth", "https://www.antoniosvinelandscaping.com/"],
-    ["Wrap Ninjas", "Social media Reels, shot and edited", "https://www.thewrapninjas.com/"],
+    { name: "Pimienta Bistro & Bar", tag: "Current", work: "Social media content, video, Stories and Reels. 11k views monthly, 500+ Google reviews", url: "https://www.pimientabistro.com/" },
+    { name: "Antonio's Vine Landscaping", tag: "", work: "Website, social media management, steady growth", url: "https://www.antoniosvinelandscaping.com/" },
+    { name: "Sav-On Insurance", tag: "2019–2024", work: "Social media, video, and photos posted on their Google listing. Later acquired by YourPolicy.", url: "https://maps.app.goo.gl/3GN7dUzvWJAxKbyw7" },
+    { name: "YourPolicy", tag: "2023–2024", work: "Blog hero image design across 25+ pages", url: "https://your-policy.com/news/" },
+    { name: "Greenbridge Cafe", tag: "2018–2025", work: "Social media content and video, through closure", url: "https://www.greenbridgecafe.com/" },
+    { name: "Don Lucho's", tag: "2020", work: "Promotional video, 30,000+ YouTube and social media views", url: "https://youtu.be/10Dco0yK2gw" },
+    { name: "PNW Mexican Restaurants, Graham", tag: "2021–2023", work: "Photo, video, and social content, names kept private", url: "" },
+    { name: "Wrap Ninjas", tag: "2020–21", work: "Social media Reels, shot and edited", url: "https://www.thewrapninjas.com/" },
+    { name: "Quinceañeras", tag: "Since 2021", work: "Photo and video coverage, 8 celebrations, hours of on-site shooting and editing, thousands of photos taken", url: "" },
   ];
   const body = `${siteHero("/media/hero-plaza.jpg", "", `<h1>AI & Seo Marketer</h1>
       <p class="page-hero-subtitle">Creative's Den · Washington</p>`)}
@@ -256,16 +282,16 @@ function about(config) {
         <p>Cameras: Sony A7 III, Panasonic Lumix S5II, S5, S9.</p>
         <p>Not a big agency. You work directly with me. Projects quoted by the work, $500 minimum to come out.</p>
         <p><a href="https://maps.app.goo.gl/cbjKhrwwenzj2zB8A" target="_blank" rel="noopener noreferrer">Find me on Google</a></p>
-        <a class="btn btn-primary" href="/contact/"><span>Contact me now</span></a>
+        <a class="btn btn-primary" href="/contact/"><span>Start Creating Today</span></a>
       </div>
     </div>
   </section>
-  <section class="offer-module">
+  <section class="offer-module work-done">
     <div class="offer-panel">
       <header class="offer-head">
         <h2>Work I've done</h2>
       </header>
-      <ul class="client-board">${clients.map(([name, work, url]) => `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}<span>${esc(work)}</span></li>`).join("")}</ul>
+      <ul class="client-board">${clients.map(({ name, tag, work, url }) => `<li>${tag ? `<span class="client-tag">${esc(tag)}</span>` : ""}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}<span class="client-work">${esc(work)}</span></li>`).join("")}</ul>
       <div class="offer-close">
         <p>The photos and the projects live in the portfolio.</p>
         <a class="btn btn-primary" href="/portfolio/"><span>View the portfolio</span></a>
@@ -296,8 +322,8 @@ function portfolio(config) {
         <button type="button" class="filter-btn" data-filter="bodas">Weddings</button>
         <button type="button" class="filter-btn" data-filter="negocios">Business</button>
       </div>
-      <div class="portfolio-grid">${items.join("")}</div>
     </div>
+    <div class="portfolio-grid">${items.join("")}</div>
   </section>`;
   return doc(config, {
     file: "portfolio/index.html",
@@ -322,6 +348,26 @@ function contact(config) {
         <p>Based in Washington, projects across the state and Pacific Northwest.</p>
         <p>Multiple Google Business Profiles, hundreds of reviews managed, thousands of social views monthly, tens of thousands of video views, broadcast footage, testing and implementing AI tools. We create bilingual content that converts.</p>
         <p>No matter the project or budget, let's get creative. Reach out directly to me today!</p>
+        <div class="reach-ways">
+          <section class="reach-card">
+            <h3>Email me</h3>
+            <a href="mailto:${esc(config.NOTIFY_EMAIL)}">${esc(config.NOTIFY_EMAIL)}</a>
+          </section>
+          <section class="reach-card reach-card-call">
+            <h3>Request A call</h3>
+            <form class="callback-form" id="callbackForm" action="https://formsubmit.co/${encodeURIComponent(config.NOTIFY_EMAIL)}" method="post">
+              <input type="hidden" name="_subject" value="Call back request — Creative's Den">
+              <input type="hidden" name="_template" value="table">
+              <input type="hidden" name="_captcha" value="false">
+              <input type="hidden" name="_next" value="${esc(abs(config.SITE_URL, "/gracias/?origen=callback"))}">
+              <input type="hidden" name="request" value="Please call this number within the hour if you can.">
+              ${honeypot("cd_hp_call")}
+              <input id="callback-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="share your number with me" aria-label="share your number with me">
+              <button class="btn btn-primary" type="submit"><span>Request a call</span></button>
+              <p class="form-message" id="callbackMessage" role="alert"></p>
+            </form>
+          </section>
+        </div>
         <iframe class="contact-map" title="Creative's Den on Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d689826.1438860056!2d-123.04181793180793!3d47.51653077317788!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x25b48c1cffbe9ed5%3A0x42ec4570d723f60a!2sCreative's%20Den%20-%20Video%20%26%20Photo%20Services!5e0!3m2!1sen!2sus!4v1797066500023!5m2!1sen!2sus" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
       <form class="contact-form" id="contactForm" data-form="contacto" action="https://formsubmit.co/${encodeURIComponent(config.NOTIFY_EMAIL)}" method="post">
@@ -359,7 +405,7 @@ function contact(config) {
           </select>
         </div>
         <div class="form-group">
-          <label for="business">Business Name (if applicable)</label>
+          <label for="business">Business Name or Industry (if applicable)</label>
           <input id="business" name="business" type="text" autocomplete="organization">
         </div>
         <div class="form-group">
@@ -378,7 +424,7 @@ function contact(config) {
             <option value="discuss">Prefer to discuss</option>
           </select>
         </div>
-        <button class="btn btn-primary" type="submit"><span>Send Message</span></button>
+        <button class="btn btn-primary" type="submit"><span>Start Creating Today</span></button>
         <p class="form-message" id="formMessage" role="alert"></p>
       </form>
     </div>
@@ -398,6 +444,46 @@ function contact(config) {
 
 function pageLead(inner) {
   return `<header class="page-lead">${inner}</header>`;
+}
+
+function more(config) {
+  const cards = [
+    { href: "/portfolio/", label: "Portfolio", blurb: "Photos from restaurants, events, and local businesses." },
+    { href: "/marketing-digital-en-espanol/", label: "Hispanic marketing", blurb: "Marketing in Spanish for local businesses." },
+    { href: "/about/", label: "About", blurb: "Dennis Espinoza, a bilingual marketer based in Tacoma." },
+    { href: "/testimonials/", label: "Testimonials", blurb: "Google reviews from people I've worked with." },
+  ];
+  const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>More</h1>`)}
+  <section class="offer-module offer-module-cards" aria-label="More">
+    <div class="service-board">
+      ${cards.map((item) => offerCard(item)).join("\n        ")}
+    </div>
+  </section>`;
+  return doc(config, {
+    file: "more/index.html",
+    path: "/more/",
+    lang: "en",
+    title: "More | Creative's Den",
+    description: "Portfolio, Hispanic marketing, about Dennis Espinoza, and testimonials. Based in Washington, working across the Pacific Northwest.",
+    priority: "0.6",
+    sitemap: true,
+    body,
+  });
+}
+
+function testimonials(config) {
+  const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>Testimonials</h1>`)}
+  ${reviewModule({ heading: false })}`;
+  return doc(config, {
+    file: "testimonials/index.html",
+    path: "/testimonials/",
+    lang: "en",
+    title: "Testimonials | Creative's Den",
+    description: "Google reviews for Creative's Den. Photography, video, and marketing work.",
+    priority: "0.6",
+    sitemap: true,
+    body,
+  });
 }
 
 function services(config) {
@@ -755,13 +841,35 @@ function laneCrumb(lanePage) {
   return `<nav class="crumb" aria-label="${es ? "Ruta" : "Breadcrumb"}">${parts.join('<span aria-hidden="true"> / </span>')}</nav>`;
 }
 
-function laneByline(es) {
-  const text = es
-    ? "Dennis Espinoza · Tacoma · Más de 10 años en marketing · Trabajas directo conmigo."
-    : "Dennis Espinoza · Tacoma · 10+ years in marketing · You work directly with me.";
-  const about = es ? "Quién soy" : "About";
-  const maps = es ? "Encuéntrame en Google" : "Find me on Google";
-  return `<p class="lane-byline">${text} <a href="/about/">${about}</a> · <a href="https://maps.app.goo.gl/cbjKhrwwenzj2zB8A" target="_blank" rel="noopener noreferrer">${maps}</a></p>`;
+const TRUST_POINTS = [
+  "Serving the PNW",
+  "10+ years in internet marketing",
+  "Direct Access to me",
+  "5.0 star rating in Google",
+  "Local business marketing",
+];
+
+function trustPoints() {
+  return `<ul class="trust-points">${TRUST_POINTS.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
+}
+
+const TRUST_MODULES = [
+  ["PNW", "local marketer", "/about/"],
+  ["10+ Years", "in internet marketing", "/portfolio/"],
+  ["Connected", "direct access to me", "/contact/"],
+  ["5.0", "star rating in Google", "https://maps.app.goo.gl/Vsvh32xA3cCmQTHs9"],
+  ["Local", "business marketing", "/about/"],
+];
+
+function trustModules() {
+  const items = TRUST_MODULES.map(([title, body, href]) => {
+    const external = href.startsWith("http");
+    const extra = external ? ` target="_blank" rel="noopener noreferrer"` : "";
+    return `<li><a href="${esc(href)}"${extra}><strong>${esc(title)}</strong><span>${esc(body)}</span></a></li>`;
+  }).join("");
+  return `<section class="trust-module" aria-label="Why work with me">
+    <ul class="trust-modules">${items}</ul>
+  </section>`;
 }
 
 function breadcrumbSchema(config, lanePage) {
@@ -789,20 +897,20 @@ function lane(config, lanePage) {
   const twin = lanePage.twin
     ? `<p class="audit-lang"><a href="${lanePage.twin.href}" lang="${lanePage.twin.lang}">${esc(lanePage.twin.label)}</a></p>`
     : "";
-  const heading = `${twin}${laneCrumb(lanePage)}<h1>${esc(lanePage.h1)}</h1>
+  const heading = `${laneCrumb(lanePage)}<h1 class="hero-title">${esc(lanePage.h1)}</h1>
       <p class="lead-sub">${esc(lanePage.forWho)}</p>
-      ${laneByline(es)}
-      <div class="hero-buttons"><a class="btn btn-primary" href="${contactHref}"><span>${es ? "Contáctame ahora" : "Contact me now"}</span></a></div>`;
+      <div class="hero-buttons"><a class="btn btn-primary" href="${contactHref}"><span>Start Creating Today</span></a></div>`;
+  const trust = `<section class="trust-bar" aria-label="Trust">${trustPoints()}${twin}</section>`;
   const cards = `<section class="offer-module offer-module-cards" aria-label="${es ? "Respuestas" : "Answers"}">
     <div class="lane-board">
       <article class="lane-card"><h2>${es ? "Qué incluye" : "What's included"}</h2><ul class="plain-list">${lanePage.included.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></article>
       <article class="lane-card"><h2>${es ? "Cómo empezamos" : "How it starts"}</h2>${es ? reachOutStepsSpanish() : reachOutSteps()}</article>
       <article class="lane-card"><h2>${es ? "Qué cuesta" : "What it costs"}</h2>${priceBlock(es ? "es" : "en", lanePage.priceKind || "", lanePage.path)}</article>
       <article class="lane-card"><h2>${es ? "Preguntas" : "Questions"}</h2>${faqList(lanePage.faqs)}</article>
-      ${lanePage.extra ? `<article class="lane-card lane-more">${lanePage.extra}</article>` : ""}
     </div>
   </section>`;
-  const body = `${lanePage.photoHero ? siteHero(lanePage.hero, "", heading) : pageLead(heading)}
+  const body = `${siteHero(lanePage.hero || "/media/hero-museum.jpg", "", heading, false, "service-hero")}
+  ${trust}
   ${cards}`;
   return doc(config, {
     file: lanePage.file,
@@ -811,7 +919,8 @@ function lane(config, lanePage) {
     title: lanePage.title,
     description: lanePage.description,
     priority: "0.8",
-    sitemap: true,
+    sitemap: !lanePage.hidden,
+    robots: lanePage.hidden ? "noindex,follow" : "index,follow",
     jsonLd: [
       serviceSchema(config, {
         name: lanePage.serviceName,
@@ -831,8 +940,8 @@ const LANES = [
     file: "digital-marketing/index.html",
     path: "/digital-marketing/",
     lang: "en",
+    hidden: true,
     tipo: "digital-marketing",
-    twin: { href: "/marketing-digital-en-espanol/", lang: "es", label: "Español" },
     title: "Digital Marketing Services in Washington | Creative's Den",
     description: "Digital marketing for local businesses: content, advertising, and a clean presence on Google, Maps, social, and AI. Based in Washington, working across the Pacific Northwest.",
     h1: "Digital marketing for local businesses",
@@ -862,7 +971,6 @@ const LANES = [
     lang: "es",
     tipo: "marketing-digital",
     photoHero: true,
-    twin: { href: "/digital-marketing/", lang: "en", label: "English" },
     title: "Marketing digital en español en Washington | Creative's Den",
     description: "Marketing digital en español para negocios locales: contenido, publicidad, video, foto y presencia en Google, Maps e IA. Con base en Washington.",
     h1: "Marketing digital en español para tu negocio",
@@ -1226,6 +1334,8 @@ export function buildAll(config) {
     portfolio(config),
     contact(config),
     services(config),
+    more(config),
+    testimonials(config),
     auditoria(config),
     gracias(config),
     notFound(config),

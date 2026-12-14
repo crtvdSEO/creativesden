@@ -68,10 +68,8 @@ export function contactChips(config) {
   return parts.join("");
 }
 
-// One list feeds the nav dropdown, the homepage grid, the /services/ cards,
-// and the business schema.
+// One list feeds the homepage grid, the /services/ cards, and the business schema.
 export const SERVICE_OFFERS = [
-  { href: "/digital-marketing/", label: "Digital Marketing", blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI." },
   { href: "/marketing-digital-en-espanol/", label: "Digital Marketing in Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio." },
   { href: "/video-para-negocios/", label: "Videography Services", blurb: "Reels, business video, and event video, shot and edited for you." },
   { href: "/photo/", label: "Photography services", blurb: "Photography for businesses, food, and celebrations." },
@@ -86,38 +84,23 @@ function menuItem(path, href, label, className) {
   return `<li><a href="${href}" class="${className}${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
 }
 
-function servicesTop(path, className) {
-  const onService = path === "/services/" || SERVICE_OFFERS.some((item) => item.href === path && item.href !== "/marketing-digital-en-espanol/");
-  const items = SERVICE_OFFERS.map(({ href, label }) => menuItem(path, href, label, className)).join("");
-  return `<li class="has-sub${onService ? " is-current" : ""}">
-    <a href="/services/" class="${className}${onService ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>Services</a>
-    <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show services">+</button>
-    <ul class="sub-menu services-menu">${items}</ul>
-  </li>`;
+function createLink(path, className) {
+  const onService = path === "/services/" || path === "/digital-marketing/" || SERVICE_OFFERS.some((item) => item.href === path && item.href !== "/marketing-digital-en-espanol/");
+  return `<li><a href="/services/" class="${className}${onService ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>Create</a></li>`;
 }
 
-function moreMenu(path, className) {
-  const links = [
-    ["/portfolio/", "Portfolio"],
-    ["/about/", "About"],
-    ["/marketing-digital-en-espanol/", "Spanish"],
-  ];
-  const current = links.some(([href]) => href === path);
-  const items = links.map(([href, label]) => menuItem(path, href, label, className)).join("");
-  return `<li class="has-sub${current ? " is-current" : ""}">
-    <span class="${className} more-label${current ? " active" : ""}">More</span>
-    <button class="sub-toggle" type="button" aria-expanded="false" aria-label="Show more">+</button>
-    <ul class="sub-menu">${items}</ul>
-  </li>`;
+function moreLink(path, className) {
+  const onMore = path === "/more/" || path === "/portfolio/" || path === "/about/" || path === "/testimonials/" || path === "/marketing-digital-en-espanol/";
+  return `<li><a href="/more/" class="${className}${onMore ? " active" : ""}"${path === "/more/" ? ' aria-current="page"' : ""}>More</a></li>`;
 }
 
 function siteMenu(path, { footer = false } = {}) {
   const className = footer ? "footer-link" : "nav-link";
   return [
     menuItem(path, "/", "Home", className),
-    servicesTop(path, className),
+    createLink(path, className),
     menuItem(path, "/contact/", "Contact", className),
-    moreMenu(path, className),
+    moreLink(path, className),
   ].join("");
 }
 
@@ -227,15 +210,40 @@ function stickyCta(config) {
 </div>`;
 }
 
+export function reviewModule({ heading = true } = {}) {
+  const quotes = [
+    "Amazing work! Super reliable photography and video services. Would definitely recommend.",
+    "i needed help advertising my carpet cleaning services and Dennis did an amazing job. whole package! 10/10",
+    "Very responsible and very reliable, awesome work!",
+  ];
+  const gbp = "https://maps.app.goo.gl/Vsvh32xA3cCmQTHs9";
+  const cards = quotes.map((quote) => `<li><a class="review-card" href="${gbp}" target="_blank" rel="noopener noreferrer">
+      <p class="review-name">Google review</p>
+      <p class="review-stars" aria-label="5 out of 5 stars"><span aria-hidden="true">★★★★★</span></p>
+      <p class="review-when">6 months ago</p>
+      <blockquote>${esc(quote)}</blockquote>
+    </a></li>`).join("");
+  const head = heading
+    ? `<header class="offer-head"><h2 id="testimonials-title">Testimonials</h2></header>`
+    : "";
+  const label = heading ? `aria-labelledby="testimonials-title"` : `aria-label="Testimonials"`;
+  return `<section class="review-module review-fill" ${label}>
+    <div class="offer-panel">
+      ${head}
+      <ul class="review-board">${cards}</ul>
+    </div>
+  </section>`;
+}
+
 function footerCta(config, path, lang) {
-  const core = new Set(["/", "/portfolio/", "/services/", "/about/", "/contact/", ...SERVICE_OFFERS.map((item) => item.href)]);
+  const core = new Set(["/", "/portfolio/", "/services/", "/more/", "/testimonials/", "/about/", "/contact/", "/digital-marketing/", ...SERVICE_OFFERS.map((item) => item.href)]);
   if (!core.has(path)) return "";
   const es = lang === "es";
   const title = es ? "¿Listo para empezar?" : "Ready to Get Started?";
   const text = es
     ? "Cuéntame del proyecto. Marketing, video, foto, un sitio web, diseño o una cena privada."
     : "Tell me about the project. Marketing, video, photo, a website, design, or a private dinner.";
-  const label = es ? "Contáctame ahora" : "Start Creating Now";
+  const label = es ? "Contáctame ahora" : "Start Creating Today";
   return `<div class="footer-cta">
     <div class="offer-panel">
       <div class="offer-close">

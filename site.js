@@ -174,18 +174,27 @@ function setupNav() {
   function hoverOpen(event) {
     return hoverQuery.matches && event.pointerType !== "touch";
   }
+  function toggleSub(item) {
+    const open = !(item.classList.contains("is-open") && item.dataset.pinned === "true");
+    if (open) closeSubs(item);
+    setSub(item, open, open);
+  }
   document.querySelectorAll(".sub-toggle").forEach((button) => {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const item = button.closest(".has-sub");
-      if (item.classList.contains("is-open") && item.dataset.pinned === "true") {
-        setSub(item, false, false);
-        return;
-      }
-      closeSubs(item);
-      setSub(item, true, true);
+      toggleSub(button.closest(".has-sub"));
     });
+  });
+  document.querySelectorAll(".nav-menu > .has-sub, .footer-menu > .has-sub").forEach((item) => {
+    const label = item.querySelector(":scope > a, :scope > .more-label");
+    label?.addEventListener("click", (event) => {
+      if (hoverQuery.matches) return;
+      if (label.tagName === "A" && item.classList.contains("is-open")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggleSub(item);
+    }, true);
   });
   menu?.querySelectorAll(":scope > .has-sub").forEach((item) => {
     item.addEventListener("pointerenter", (event) => {
@@ -245,27 +254,7 @@ function setupTracking() {
 
 function setupPortfolio() {
   const buttons = document.querySelectorAll(".filter-btn");
-  const items = document.querySelectorAll(".portfolio-item");
-  if (items.length) {
-    const dialog = document.createElement("dialog");
-    dialog.className = "shot-view";
-    dialog.innerHTML = `<button type="button" class="shot-close" aria-label="Close">×</button><img alt="">`;
-    document.body.appendChild(dialog);
-    dialog.querySelector(".shot-close").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-    items.forEach((item) => {
-      item.addEventListener("click", (event) => {
-        event.preventDefault();
-        const img = item.querySelector("img");
-        const view = dialog.querySelector("img");
-        view.src = img.currentSrc || img.src;
-        view.alt = img.alt;
-        dialog.showModal();
-      });
-    });
-  }
+  const items = [...document.querySelectorAll(".portfolio-item")];
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
       const filter = button.dataset.filter;
@@ -278,6 +267,31 @@ function setupPortfolio() {
       track("portfolio_filter", { category: filter });
     });
   });
+  if (!items.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const speeds = [0.16, 0.34, 0.1, 0.24];
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const visible = items.filter((item) => !item.classList.contains("is-hidden"));
+    const cols = [...new Set(visible.map((item) => Math.round(item.getBoundingClientRect().left / 8) * 8))].sort((a, b) => a - b);
+    const mid = window.innerHeight / 2;
+    visible.forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      const col = cols.indexOf(Math.round(rect.left / 8) * 8);
+      const speed = speeds[(col < 0 ? 0 : col) % speeds.length];
+      const progress = (mid - (rect.top + rect.height / 2)) / window.innerHeight;
+      const amount = Math.max(-1, Math.min(1, progress)) * speed;
+      const img = item.querySelector("img");
+      if (img) img.style.transform = `translate3d(0, ${(amount * rect.height).toFixed(1)}px, 0) scale(1.36)`;
+    });
+  };
+  const request = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  update();
 }
 
 function setupVideo() {
@@ -339,6 +353,37 @@ function setupForms() {
     }
   });
 
+  const callback = document.getElementById("callbackForm");
+  const callbackButton = callback?.querySelector("button[type=submit]");
+  const callbackDigits = () => (callback?.phone.value.match(/\d/g) || []).length;
+  const syncCallbackButton = () => {
+    if (!callbackButton) return;
+    callbackButton.classList.toggle("is-ready", callbackDigits() >= 10);
+  };
+  callback?.phone.addEventListener("input", syncCallbackButton);
+  syncCallbackButton();
+  callback?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("callbackMessage");
+    if (message) message.classList.remove("error");
+    if (callbackDigits() < 10) {
+      showFormError(message, "Enter a 10-digit phone number.");
+      return;
+    }
+    try {
+      const sent = deliverForm(callback);
+      track("callback_request", { page: location.pathname });
+      if (isLocal()) {
+        await sent;
+        location.assign(sameHostPath(callback.querySelector("[name=_next]").value));
+      }
+    } catch {
+      showFormError(message, "I couldn't send the number. Try again.");
+      const button = callback.querySelector("button[type=submit]");
+      if (button) button.disabled = false;
+    }
+  });
+
   const audit = document.getElementById("auditForm");
   audit?.addEventListener("focusin", () => {
     track("audit_form_start", { page: location.pathname });
@@ -386,14 +431,41 @@ function setupThanks() {
     copy.textContent = "I got your request. I'll be in touch soon to confirm your spot.";
   } else if (origen === "audit-waitlist" || origen === "waitlist") {
     copy.textContent = "I got your request for the waitlist. I'll let you know when the next group opens.";
+  } else if (origen === "callback") {
+    copy.textContent = "I got your number. I'll call you within the hour if I can.";
   } else {
     copy.textContent = "I got your message. I'll read it and be in touch soon.";
   }
 }
 
+function setupOfferParallax() {
+  const panel = document.querySelector("#offer-title")?.closest(".offer-panel");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = window.matchMedia("(max-width: 800px)");
+  if (!panel || reduce.matches || narrow.matches) return;
+  panel.style.willChange = "transform";
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const rect = panel.getBoundingClientRect();
+    const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+    const clamped = Math.max(0, Math.min(1, progress));
+    const shift = (0.5 - clamped) * 160;
+    panel.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+  };
+  const request = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+  update();
+}
+
 setupNav();
 setupTracking();
 setupPortfolio();
+setupOfferParallax();
 setupVideo();
 setupForms();
 setupThanks();

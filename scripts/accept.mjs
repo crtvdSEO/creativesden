@@ -44,7 +44,7 @@ const full = buildAll({ ...config, AUDIT_SPOTS_TAKEN: 10 });
 const audit = built.find((page) => page.path === "/auditoria-ia/").html;
 const auditFull = full.find((page) => page.path === "/auditoria-ia/").html;
 check("audit page is Spanish", audit.includes('<html lang="es">'));
-check("flyer headline", audit.includes("¿Tu negocio es visible en la era de la IA?"));
+check("flyer headline", audit.includes("¿Tu negocio es visible") && audit.includes("en la era de la IA?"));
 check("audit has one h1", (audit.match(/<h1\b/g) || []).length === 1);
 check("no budget field on the audit form", !/budget/i.test(audit) && !audit.includes('name="presupuesto"'));
 check("agency screen is present", audit.includes("¿Trabajas actualmente con otra agencia de marketing?") && audit.includes(">Sí<"));
@@ -69,30 +69,30 @@ check("services page dropped generic SEO copy", !/Local SEO|GBP support/i.test(b
 const homeHtml = built.find((p) => p.path === "/").html;
 check("home h1 is the digital marketing line", homeHtml.includes("Is your digital marketing") && homeHtml.includes("up to date for the AI era?"));
 check("home has no client proof strip", !homeHtml.includes("Negocios que han confiado"));
-check("audit page stays Spanish", built.find((p) => p.path === "/auditoria-ia/").html.includes('<html lang="es">') && built.find((p) => p.path === "/auditoria-ia/").html.includes("¿Tu negocio es visible en la era de la IA?"));
+check("audit page stays Spanish", built.find((p) => p.path === "/auditoria-ia/").html.includes('<html lang="es">') && built.find((p) => p.path === "/auditoria-ia/").html.includes("¿Tu negocio es visible") && built.find((p) => p.path === "/auditoria-ia/").html.includes("en la era de la IA?"));
 
 const servicesHtml = built.find((p) => p.path === "/services/").html;
-const serviceOrder = ["/digital-marketing/", "/marketing-digital-en-espanol/", "/video-para-negocios/", "/photo/", "/ai-seo/", "/website-development/", "/graphic-design/", "/private-chef/"];
+const serviceOrder = ["/marketing-digital-en-espanol/", "/video-para-negocios/", "/photo/", "/ai-seo/", "/website-development/", "/graphic-design/", "/private-chef/"];
 const navMenu = homeHtml.match(/<ul class="nav-menu"[\s\S]*?<\/nav>/)[0];
-const navTopHtml = navMenu.replace(/<ul class="sub-menu[^"]*">[\s\S]*?<\/ul>/g, "");
-const navTop = [...navTopHtml.matchAll(/<li(?: class="has-sub[^"]*")?>\s*<(?:a href="([^"]+)"|span)[^>]*>([^<]+)/g)].map((m) => m[1] || m[2].trim());
-check("nav is home, services, contact, more", JSON.stringify(navTop) === JSON.stringify(["/", "/services/", "/contact/", "More"]));
-const subMenus = [...navMenu.matchAll(/<ul class="sub-menu([^"]*)">([\s\S]*?)<\/ul>/g)].map((match) => ({
-  className: match[1],
-  hrefs: [...match[2].matchAll(/href="([^"]+)"/g)].map((href) => href[1]),
-}));
-check("services menu lists the services in order", JSON.stringify(subMenus.find((menu) => menu.className.includes("services-menu"))?.hrefs) === JSON.stringify(serviceOrder));
-const moreLinks = subMenus.find((menu) => !menu.className.includes("services-menu"))?.hrefs;
-check("more menu is portfolio, about, spanish", JSON.stringify(moreLinks) === JSON.stringify(["/portfolio/", "/about/", "/marketing-digital-en-espanol/"]));
+const navTop = [...navMenu.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)/g)].map((m) => m[1]);
+const navLabels = [...navMenu.matchAll(/<a href="[^"]+"[^>]*>([^<]+)/g)].map((m) => m[1]);
+check("nav is home, create, contact, more", JSON.stringify(navTop) === JSON.stringify(["/", "/services/", "/contact/", "/more/"]) && JSON.stringify(navLabels) === JSON.stringify(["Home", "Create", "Contact", "More"]));
+check("nav has no dropdowns", !navMenu.includes("sub-menu") && !navMenu.includes("sub-toggle") && !navMenu.includes(">Services<"));
+const moreHtml = built.find((p) => p.path === "/more/").html;
+const moreBoard = moreHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
+const moreCells = [...moreBoard.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
+check("more page lists portfolio, hispanic marketing, about, and testimonials", JSON.stringify(moreCells) === JSON.stringify([["/portfolio/", "Portfolio"], ["/marketing-digital-en-espanol/", "Hispanic marketing"], ["/about/", "About"], ["/testimonials/", "Testimonials"]]));
+check("more page matches the services card layout", moreHtml.includes('class="service-board"') && moreHtml.includes('class="hero-photo"') && !moreHtml.includes("sub-menu"));
 const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
-check("home offer cards are the services in order", JSON.stringify(homeCards) === JSON.stringify(serviceOrder));
+const homeOfferOrder = ["/digital-marketing/", ...serviceOrder.filter((href) => href !== "/private-chef/"), "/services/"];
+check("home offer cards are the services in order", JSON.stringify(homeCards) === JSON.stringify(homeOfferOrder));
 const serviceBoard = servicesHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
 const serviceCells = [...serviceBoard.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
-check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(serviceOrder));
-const mainImages = (html) => /<img\b/.test(html.match(/<main[\s\S]*<\/main>/)[0]);
+check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(["/digital-marketing/", ...serviceOrder]));
 check("services page hero is the only photo", (servicesHtml.match(/<main[\s\S]*<\/main>/)[0].match(/<img\b/g) || []).length === 1 && servicesHtml.includes('class="hero-photo"'));
 for (const href of serviceOrder.filter((item) => item !== "/marketing-digital-en-espanol/")) {
-  check(`${href} has no photos`, !mainImages(built.find((p) => p.path === href).html));
+  const main = built.find((p) => p.path === href).html.match(/<main[\s\S]*<\/main>/)[0];
+  check(`${href} hero is the only photo`, (main.match(/<img\b/g) || []).length === 1 && main.includes('class="hero-photo"'));
 }
 check("home has two separate work cells with blurbs", (homeHtml.match(/class="work-cell"/g) || []).length === 2 && (homeHtml.match(/class="work-blurb"/g) || []).length === 2);
 check("services page has no who-am-i module", !servicesHtml.includes("Who am I?") && !servicesHtml.includes("How can we help?"));
@@ -100,9 +100,11 @@ check("website development page names the platforms", built.find((p) => p.path =
 check("portfolio has no video", !/<video\b/.test(built.find((p) => p.path === "/portfolio/").html));
 const esMarketing = built.find((p) => p.path === "/marketing-digital-en-espanol/").html;
 const enMarketing = built.find((p) => p.path === "/digital-marketing/").html;
-check("spanish marketing page is Spanish and links to its English twin", esMarketing.includes('<html lang="es">') && esMarketing.includes("Contáctame ahora") && esMarketing.includes("Llena la información.") && esMarketing.includes('href="/digital-marketing/" lang="en"'));
-check("spanish marketing page uses the site hero", esMarketing.includes('class="site-hero page-hero"') && esMarketing.includes('class="hero-photo"'));
-check("english marketing page links to its Spanish twin", enMarketing.includes('<html lang="en">') && enMarketing.includes('href="/marketing-digital-en-espanol/" lang="es"'));
+check("spanish marketing page is Spanish and has no English link", esMarketing.includes('<html lang="es">') && esMarketing.includes("Contáctame ahora") && esMarketing.includes("Llena la información.") && !esMarketing.includes(">English<") && !esMarketing.includes('href="/digital-marketing/"'));
+check("spanish marketing page uses the site hero", esMarketing.includes("site-hero") && esMarketing.includes("service-hero") && esMarketing.includes('class="hero-photo"'));
+check("english marketing page has no Spanish twin", enMarketing.includes('<html lang="en">') && !enMarketing.includes(">Español<") && !enMarketing.includes('lang="es"'));
+check("digital marketing is on the homepage and services page", homeHtml.includes('class="offer-item" href="/digital-marketing/"') && servicesHtml.includes('class="offer-item" href="/digital-marketing/"') && !navMenu.includes('href="/digital-marketing/"'));
+check("digital marketing landing page is hidden", enMarketing.includes('content="noindex,follow"'));
 check("old spanish marketing path is not built", built.every((p) => p.path !== "/marketing-en-espanol/" && p.path !== "/marketing-digital/") && !existsSync(path.join(root, "marketing-en-espanol")) && !existsSync(path.join(root, "marketing-digital")));
 
 const robots = readFileSync(path.join(root, "robots.txt"), "utf8");
@@ -117,10 +119,10 @@ check("quince page states the full-day start", built.find((p) => p.path === "/qu
 check("contact page has no public price wall", !built.find((p) => p.path === "/contact/").html.includes("Photo only is hours on site") && !built.find((p) => p.path === "/contact/").html.includes("A quinceañera full day starts at"));
 check("portfolio has no periko report block or photo titles", !built.find((p) => p.path === "/portfolio/").html.includes("Periko the Artist") && !built.find((p) => p.path === "/portfolio/").html.includes("shot-label"));
 const aboutHtml = built.find((p) => p.path === "/about/").html;
-check("about credits telemundo footage only", aboutHtml.includes("Camera footage for broadcast report on Periko the Artist") && !aboutHtml.includes("Every shot in this Telemundo") && !aboutHtml.includes("reportaje") && !aboutHtml.includes("Watch the report") && !aboutHtml.includes("proof-card"));
-check("telemundo oklahoma links to the facebook video", /<a href="https:\/\/www\.facebook\.com\/share\/v\/1eFDcHuHoh\/"[^>]*>Telemundo Oklahoma<\/a>/.test(aboutHtml) && !aboutHtml.includes("telemundooklahoma.com"));
+check("about drops the news outlet and telemundo ad", !aboutHtml.includes("News outlet") && !aboutHtml.includes("Camera footage for a broadcast report") && !aboutHtml.includes("Telemundo Oklahoma") && !aboutHtml.includes("facebook.com/share/v/1eFDcHuHoh") && !aboutHtml.includes("telemundooklahoma.com"));
 check("about experience heading", aboutHtml.includes("10+ years in marketing") && aboutHtml.includes("6 years at agency level") && !aboutHtml.includes("15+ years") && !aboutHtml.includes("10+ years overall"));
 check("spanish audit stays off the sitemap", !sitemap.includes("/auditoria-ia/"));
+check("digital marketing landing page stays off the sitemap", !sitemap.includes("/digital-marketing/"));
 
 const server = await start(4179);
 const origin = "http://127.0.0.1:4179";
@@ -136,6 +138,8 @@ for (const loc of [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => n
 }
 const thanks = await status("/gracias/");
 check("gracias page returns 200 and is not a sitemap URL", thanks.status === 200);
+const hiddenMarketing = await status("/digital-marketing/");
+check("digital marketing landing page still returns 200", hiddenMarketing.status === 200);
 for (const [from, to] of [["/about.html", "/about/"], ["/services.html", "/services/"], ["/portfolio.html", "/portfolio/"], ["/contact.html", "/contact/"], ["/index.html", "/"]]) {
   const response = await status(from);
   check(`${from} 301 to ${to}`, response.status === 301 && response.location === to);
