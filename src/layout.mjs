@@ -235,21 +235,25 @@ export function reviewModule({ heading = true } = {}) {
   </section>`;
 }
 
+function ctaSteps(items) {
+  return `<ol class="steps">${items.map((item, i) => `<li><span>${i + 1}</span><p>${esc(item)}</p></li>`).join("")}</ol>`;
+}
+
 function footerCta(config, path, lang) {
   const core = new Set(["/", "/portfolio/", "/services/", "/more/", "/testimonials/", "/about/", "/contact/", "/digital-marketing/", ...SERVICE_OFFERS.map((item) => item.href)]);
   if (!core.has(path)) return "";
   const es = lang === "es";
   const title = es ? "¿Listo para empezar?" : "Ready to Get Started?";
-  const text = es
-    ? "Cuéntame del proyecto. Marketing, video, foto, un sitio web, diseño o una cena privada."
-    : "Tell me about the project. Marketing, video, photo, a website, design, or a private dinner.";
+  const steps = es
+    ? ctaSteps(["Llena la información.", "Envíamela.", "Te contacto lo antes posible."])
+    : ctaSteps(["Fill out the info.", "Send it my way.", "I will reach out as soon as I can."]);
   const label = es ? "Contáctame ahora" : "Start Creating Today";
   return `<div class="footer-cta">
     <div class="offer-panel">
       <div class="offer-close">
         <div>
           <h2>${esc(title)}</h2>
-          <p>${esc(text)}</p>
+          ${steps}
         </div>
         <a class="btn btn-primary" href="/contact/#contactForm"><span>${esc(label)}</span></a>
       </div>

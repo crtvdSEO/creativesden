@@ -268,7 +268,7 @@ function setupPortfolio() {
     });
   });
   if (!items.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const speeds = [0.16, 0.34, 0.1, 0.24];
+  const speeds = [0.06, 0.12, 0.04, 0.08];
   let frame = 0;
   const update = () => {
     frame = 0;

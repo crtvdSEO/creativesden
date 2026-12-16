@@ -67,7 +67,7 @@ check("english free audit is not built", built.every((p) => p.path !== "/free-au
 check("contact form keeps the budget range", /name="budget"/i.test(built.find((p) => p.path === "/contact/").html));
 check("services page dropped generic SEO copy", !/Local SEO|GBP support/i.test(built.find((p) => p.path === "/services/").html));
 const homeHtml = built.find((p) => p.path === "/").html;
-check("home h1 is the digital marketing line", homeHtml.includes("Is your digital marketing") && homeHtml.includes("up to date for the AI era?"));
+check("home h1 is the business AI line", homeHtml.includes("Is your business") && homeHtml.includes("up to date in the AI era?"));
 check("home has no client proof strip", !homeHtml.includes("Negocios que han confiado"));
 check("audit page stays Spanish", built.find((p) => p.path === "/auditoria-ia/").html.includes('<html lang="es">') && built.find((p) => p.path === "/auditoria-ia/").html.includes("¿Tu negocio es visible") && built.find((p) => p.path === "/auditoria-ia/").html.includes("en la era de la IA?"));
 

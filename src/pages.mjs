@@ -206,7 +206,7 @@ function homeOfferItems() {
 
 // The two floating cards: "Who am I?" and "How can we help?".
 function workPanel({ helpHref = "/services/", helpCta = "Start Creating Today" } = {}) {
-  return `<section class="work-module" aria-label="About and services">
+  return `<section class="work-module" id="work" aria-label="About and services">
     <div class="work-panel">
       <a class="work-cell" href="/about/">
         <img src="/media/dennis-bio.jpg" alt="Dennis Espinoza with a camera" width="1400" height="935">
@@ -225,10 +225,11 @@ function contactNow(className) {
 }
 
 function home(config) {
-  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span>Is your digital marketing</span><span>up to date for the AI era?</span></h1>
-      <p class="lead-sub">Video, photo, advertising, and digital content in English and Spanish. For businesses that need a clean digital footprint, to be found online and in AI answers, and for family events and gatherings across Washington.</p>
+  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span>Is your business</span><span>up to date in the AI era?</span></h1>
+      <p class="lead-sub">I offer budget friendly solutions for video, photo, social media, and digital content in English and Spanish. I also capture family celebrations and special moments you'll want to relive forever.</p>
       <div class="hero-buttons">
         ${contactNow("btn btn-primary")}
+        <a class="btn btn-primary" href="#work"><span>Scroll down</span></a>
       </div>`, true)}
   ${workPanel()}
   <section class="offer-module" aria-labelledby="offer-title">
@@ -258,7 +259,7 @@ function home(config) {
 function about(config) {
   const clients = [
     { name: "Pimienta Bistro & Bar", tag: "Current", work: "Social media content, video, Stories and Reels. 11k views monthly, 500+ Google reviews", url: "https://www.pimientabistro.com/" },
-    { name: "Antonio's Vine Landscaping", tag: "", work: "Website, social media management, steady growth", url: "https://www.antoniosvinelandscaping.com/" },
+    { name: "Antonio's Vine Landscaping", tag: "Current", work: "Website, social media management, steady growth", url: "https://www.antoniosvinelandscaping.com/" },
     { name: "Sav-On Insurance", tag: "2019–2024", work: "Social media, video, and photos posted on their Google listing. Later acquired by YourPolicy.", url: "https://maps.app.goo.gl/3GN7dUzvWJAxKbyw7" },
     { name: "YourPolicy", tag: "2023–2024", work: "Blog hero image design across 25+ pages", url: "https://your-policy.com/news/" },
     { name: "Greenbridge Cafe", tag: "2018–2025", work: "Social media content and video, through closure", url: "https://www.greenbridgecafe.com/" },
@@ -274,9 +275,10 @@ function about(config) {
       <img class="bio-photo" src="/media/dennis-bio.jpg" alt="Dennis Espinoza photographing from a car mirror" width="1400" height="935">
       <div class="bio-copy">
         <h2>10+ years in marketing<br>6 years at agency level</h2>
-        <p>I work and make great things happen from my den. Video, photo, content, advertising, and restaurant experience in one studio: mine.</p>
+        <p>I work and make great things happen from my den. Video, photo, content, social media, and restaurant experience in one studio: mine.</p>
         <p>I'm Dennis Espinoza, bilingual in English and Spanish. Home base is Tacoma, working with local businesses and families celebrating across Washington and the Pacific Northwest.</p>
-        <p>My hub is broad, built for all kinds of services and platforms. I help businesses show up when customers search online and ask AI, supported by content, photo, video, graphic design, website work, and advertising that makes people call.</p>
+        <p>I help small businesses, especially Hispanic-owned businesses, and individuals who need professional creative work without a full-scale agency budget. One-time projects are welcome, and I can help maintain and build on the work after the first project is done.</p>
+        <p>My hub is broad, built for all kinds of services and platforms. I help businesses show up when customers search online and ask AI, supported by content, photo, video, graphic design, and digital work that makes people call.</p>
         <p>Associate in Digital Design, Pierce College Fort Steilacoom, 2019.</p>
         <p>Tools: Adobe Photoshop, Illustrator, InDesign, Premiere Pro, full Adobe suite. WordPress, Wix, Squarespace, Webflow. Google Business Profile, Google Ads, Analytics, Search Console. ChatGPT, Muse, Meta AI, Claude. Jobber, GoHighLevel.</p>
         <p>Cameras: Sony A7 III, Panasonic Lumix S5II, S5, S9.</p>
@@ -291,11 +293,7 @@ function about(config) {
       <header class="offer-head">
         <h2>Work I've done</h2>
       </header>
-      <ul class="client-board">${clients.map(({ name, tag, work, url }) => `<li>${tag ? `<span class="client-tag">${esc(tag)}</span>` : ""}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}<span class="client-work">${esc(work)}</span></li>`).join("")}</ul>
-      <div class="offer-close">
-        <p>The photos and the projects live in the portfolio.</p>
-        <a class="btn btn-primary" href="/portfolio/"><span>View the portfolio</span></a>
-      </div>
+      <ul class="client-board">${clients.map(({ name, tag, work, url }) => `<li>${tag ? `<span class="client-tag">${esc(tag)}</span>` : ""}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}<span class="client-work">${esc(work)}</span></li>`).join("")}<li class="client-portfolio"><p>The photos and the projects live in the portfolio.</p><a class="btn btn-primary" href="/portfolio/"><span>View the portfolio</span></a></li></ul>
     </div>
   </section>`;
   return doc(config, {
@@ -487,7 +485,8 @@ function testimonials(config) {
 }
 
 function services(config) {
-  const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>Digital Marketing Services</h1>`)}
+  const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>Digital Marketing Services</h1>
+      <p class="lead-sub">Professional video, photo, and digital content for small businesses, individuals, and one-time projects, without the full-scale agency budget.</p>`)}
   <section class="offer-module offer-module-cards" aria-label="Services">
     <div class="service-board">
       ${offerItems()}

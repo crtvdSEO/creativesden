@@ -92,6 +92,15 @@ body::before { animation: none; }
 }
 .home-hero .hero-title span { display: block; white-space: nowrap; }
 .home-hero .lead-sub { max-width: 44rem; text-wrap: pretty; }
+.home-hero .hero-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.15rem;
+}
 .site-hero .hero-photo {
   position: absolute;
   inset: 0;
@@ -107,7 +116,7 @@ body::before { animation: none; }
   from { transform: scale(1); }
   to { transform: scale(1.07); }
 }
-.work-module { padding: 1.5rem 1.25rem 0; }
+.work-module { padding: 1.5rem 1.25rem 0; scroll-margin-top: 4.5rem; }
 .work-panel {
   max-width: 1280px;
   margin: 0 auto;
@@ -482,6 +491,17 @@ main:has(+ .footer-cta) > :last-child { padding-bottom: calc(4.75rem + 3.25rem);
   color: rgba(255, 255, 255, 0.84);
 }
 .offer-close .btn { flex: 0 0 auto; }
+.footer-cta .steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+}
+.footer-cta .steps li { width: auto; }
+.footer-cta .steps p { margin: 0; max-width: none; color: #fff; }
+.footer-cta .steps span { width: 1.7rem; height: 1.7rem; font-size: 0.75rem; }
 .footer-bar {
   display: flex;
   align-items: center;
@@ -1450,6 +1470,24 @@ main:has(+ .footer-cta) > .review-module { padding-bottom: calc(4.75rem + 1.5rem
 }
 .client-board strong, .client-board a { display: block; color: #fff; margin-bottom: 0.2rem; text-decoration: none; }
 .client-board a:hover { color: #8cbcff; }
+.client-portfolio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
+}
+.client-portfolio p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+}
+.client-board .client-portfolio .btn {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  color: #fff;
+}
+.client-board .client-portfolio .btn:hover { color: #fff; }
 .contact-panel {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
@@ -1545,6 +1583,8 @@ main:has(+ .footer-cta) > .review-module { padding-bottom: calc(4.75rem + 1.5rem
   .contact-copy p { margin: 0 0 0.45rem; }
   .page-hero .steps { gap: 0.35rem 0.55rem; font-size: 0.78rem; }
   .page-hero .steps span { width: 1.35rem; height: 1.35rem; font-size: 0.7rem; }
+  .footer-cta .steps { gap: 0.35rem 0.7rem; font-size: 0.85rem; }
+  .footer-cta .steps span { width: 1.35rem; height: 1.35rem; font-size: 0.7rem; }
   .bio-copy, .contact-copy, .lane-panel > article, .lane-panel > .photo-row, .lane-panel > .reel, .service-next {
     padding-left: 1.15rem;
     padding-right: 1.15rem;
