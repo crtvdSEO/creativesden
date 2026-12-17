@@ -114,7 +114,7 @@ check("sitemap uses SITE_URL only", sitemap.includes(config.SITE_URL.replace(/\/
 check("gracias is absent from the sitemap", !sitemap.includes("/gracias/"));
 check("english free audit is not in the sitemap", !sitemap.includes("/free-audit/"));
 check("public price is a minimum, not a most-start line", built.every((p) => !/most start/i.test(p.html) && !p.html.includes("Proyectos desde") && !p.html.includes("$85") && !p.html.includes("$500+")));
-check("about states the minimum to come out", built.find((p) => p.path === "/about/").html.includes("$500 minimum to come out"));
+check("about bio ends without a public price", built.find((p) => p.path === "/about/").html.includes("Not a big agency. You work directly with me.") && !built.find((p) => p.path === "/about/").html.includes("$500 minimum to come out"));
 check("quince page states the full-day start", built.find((p) => p.path === "/quinceaneras/").html.includes("$2,500"));
 check("contact page has no public price wall", !built.find((p) => p.path === "/contact/").html.includes("Photo only is hours on site") && !built.find((p) => p.path === "/contact/").html.includes("A quinceañera full day starts at"));
 check("portfolio has no periko report block or photo titles", !built.find((p) => p.path === "/portfolio/").html.includes("Periko the Artist") && !built.find((p) => p.path === "/portfolio/").html.includes("shot-label"));

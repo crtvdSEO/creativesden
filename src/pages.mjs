@@ -142,11 +142,12 @@ function doc(config, page) {
   };
 }
 
-function siteHero(image, alt, inner, home = false, extra = "") {
+function siteHero(image, alt, inner, home = false, extra = "", after = "") {
   return `<section class="site-hero${home ? " home-hero" : " page-hero"}${extra ? ` ${extra}` : ""}">
     <img class="hero-photo" src="${image}" alt="${esc(alt)}" width="1800" height="1350"${home ? ' fetchpriority="high"' : ""} decoding="async">
     <div class="hero-overlay"></div>
     <div class="hero-content">${inner}</div>
+    ${after}
   </section>`;
 }
 
@@ -229,8 +230,7 @@ function home(config) {
       <p class="lead-sub">I offer budget friendly solutions for video, photo, social media, and digital content in English and Spanish. I also capture family celebrations and special moments you'll want to relive forever.</p>
       <div class="hero-buttons">
         ${contactNow("btn btn-primary")}
-        <a class="btn btn-primary" href="#work"><span>Scroll down</span></a>
-      </div>`, true)}
+      </div>`, true, "", `<a class="hero-scroll" href="#work">Scroll down</a>`)}
   ${workPanel()}
   <section class="offer-module" aria-labelledby="offer-title">
     <div class="offer-panel">
@@ -282,8 +282,7 @@ function about(config) {
         <p>Associate in Digital Design, Pierce College Fort Steilacoom, 2019.</p>
         <p>Tools: Adobe Photoshop, Illustrator, InDesign, Premiere Pro, full Adobe suite. WordPress, Wix, Squarespace, Webflow. Google Business Profile, Google Ads, Analytics, Search Console. ChatGPT, Muse, Meta AI, Claude. Jobber, GoHighLevel.</p>
         <p>Cameras: Sony A7 III, Panasonic Lumix S5II, S5, S9.</p>
-        <p>Not a big agency. You work directly with me. Projects quoted by the work, $500 minimum to come out.</p>
-        <p><a href="https://maps.app.goo.gl/cbjKhrwwenzj2zB8A" target="_blank" rel="noopener noreferrer">Find me on Google</a></p>
+        <p>Not a big agency. You work directly with me.</p>
         <a class="btn btn-primary" href="/contact/"><span>Start Creating Today</span></a>
       </div>
     </div>
@@ -337,7 +336,7 @@ function portfolio(config) {
 
 function contact(config) {
   const next = abs(config.SITE_URL, "/gracias/?origen=contacto");
-  const body = `${siteHero("/media/hero-marina.jpg", "", `<h1><span>Tell me about</span><span>the project</span></h1>
+  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1><span>Tell me about</span><span>the project</span></h1>
       ${reachOutSteps()}`, false, "contact-hero")}
   <section class="offer-module">
     <div class="offer-panel contact-panel">
@@ -857,7 +856,7 @@ const TRUST_MODULES = [
   ["10+ Years", "in internet marketing", "/portfolio/"],
   ["Connected", "direct access to me", "/contact/"],
   ["5.0", "star rating in Google", "https://maps.app.goo.gl/Vsvh32xA3cCmQTHs9"],
-  ["Local", "business marketing", "/about/"],
+  ["Expert", "In The Local Market", "/about/"],
 ];
 
 function trustModules() {
