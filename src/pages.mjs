@@ -98,8 +98,8 @@ function shot(src, alt, w, h, category) {
   </figure>`;
 }
 
-function steps(items) {
-  return `<ol class="steps">${items
+function steps(items, className = "steps") {
+  return `<ol class="${className}">${items
     .map((item, i) => `<li><span>${i + 1}</span><p>${esc(item)}</p></li>`)
     .join("")}</ol>`;
 }
@@ -154,12 +154,12 @@ function mountainLine() {
   return `<span class="mountain-line" aria-hidden="true"><svg viewBox="0 0 64 34" focusable="false"><path d="M3 31 L16 17 L22 21 L32 4 L43 17 L49 13 L61 31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`;
 }
 
-function reachOutSteps() {
+function reachOutSteps(className = "steps") {
   return steps([
     "Fill out the info.",
     "Send it my way.",
     "I will reach out as soon as I can.",
-  ]);
+  ], className);
 }
 
 function reachOutStepsSpanish() {
@@ -220,13 +220,32 @@ function contactNow(className) {
   return `<a class="${className}" href="/contact/#contactForm"><span>Start Creating Today</span></a>`;
 }
 
-function home(config) {
-  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span class="hero-seo">Premium digital content. Budget friendly at Creative's Den.</span><span class="hero-visual" aria-hidden="true"><span class="hero-line hero-premium">Premium</span><span class="hero-line hero-slot" data-hero-rotate><span class="hero-phrase-box"><span class="hero-phrase hero-word-motion">Video</span><span class="hero-phrase hero-word-still">Content</span></span></span></span></h1>
+function studioHero(scrollHref) {
+  const after = scrollHref ? `<a class="hero-scroll" href="${scrollHref}">Scroll down</a>` : "";
+  return siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span class="hero-seo">Premium digital content. Budget friendly at Creative's Den.</span><span class="hero-visual" aria-hidden="true"><span class="hero-line hero-premium">Premium</span><span class="hero-line hero-slot" data-hero-rotate><span class="hero-phrase-box"><span class="hero-phrase hero-word-motion">Video</span><span class="hero-phrase hero-word-still">Content</span></span></span></span></h1>
       <p class="hero-sign" aria-hidden="true"><span class="hero-sign-name">Services</span><span class="hero-sign-name">At</span><span class="hero-sign-name">Creative's</span><span class="hero-sign-den">Den</span></p>
       <p class="lead-sub">I help small businesses, individuals, and one-time projects without an agency level budget. I also capture family celebrations and special moments you'll want to relive forever.</p>
       <div class="hero-buttons">
         ${contactNow("btn btn-primary")}
-      </div>`, true, "", `<a class="hero-scroll" href="#work">Scroll down</a>`)}
+      </div>`, true, "", after);
+}
+
+const HOME_LISTED = new Set([
+  "/video-para-negocios/",
+  "/photo/",
+  "/digital-marketing/",
+  "/marketing-digital-en-espanol/",
+]);
+
+function restOfferItems() {
+  return SERVICE_OFFERS
+    .filter((item) => !HOME_LISTED.has(item.href))
+    .map((item) => offerCard({ ...item, cta: true }))
+    .join("\n        ");
+}
+
+function home(config) {
+  const body = `${studioHero("#work")}
   ${workPanel()}
   <section class="offer-module" aria-labelledby="offer-title">
     <div class="offer-panel">
@@ -332,8 +351,8 @@ function portfolio(config) {
 
 function contact(config) {
   const next = abs(config.SITE_URL, "/gracias/?origen=contacto");
-  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1><span>Tell me about</span><span>the project</span></h1>
-      ${reachOutSteps()}`, false, "contact-hero")}
+  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span class="hero-seo">Tell me about the project</span><span class="hero-visual" aria-hidden="true"><span class="hero-step-num" data-hero-step>1</span><span class="hero-line hero-slot" data-hero-rotate data-hero-words="Fill out the info.|Send it my way.|I will reach out as soon as I can."><span class="hero-phrase-box"><span class="hero-phrase hero-word-motion">Fill out the info.</span><span class="hero-phrase hero-word-still">Fill out the info.</span></span></span></span></h1>
+      ${reachOutSteps("steps hero-steps")}`, true, "contact-hero")}
   <section class="offer-module">
     <div class="offer-panel contact-panel">
       <div class="contact-copy">
@@ -445,16 +464,10 @@ function pageLead(inner) {
 }
 
 function more(config) {
-  const cards = [
-    { href: "/portfolio/", label: "Portfolio", blurb: "Photos from restaurants, events, and local businesses." },
-    { href: "/marketing-digital-en-espanol/", label: "Hispanic marketing", blurb: "Marketing in Spanish for local businesses." },
-    { href: "/about/", label: "About", blurb: "Dennis Espinoza, a bilingual marketer based in Tacoma." },
-    { href: "/testimonials/", label: "Testimonials", blurb: "Google reviews from people I've worked with." },
-  ];
   const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>More</h1>`)}
-  <section class="offer-module offer-module-cards" aria-label="More">
+  <section class="offer-module offer-module-cards" aria-label="More services">
     <div class="service-board">
-      ${cards.map((item) => offerCard(item)).join("\n        ")}
+      ${restOfferItems()}
     </div>
   </section>`;
   return doc(config, {
@@ -462,7 +475,7 @@ function more(config) {
     path: "/more/",
     lang: "en",
     title: "More | Creative's Den",
-    description: "Portfolio, Hispanic marketing, about Dennis Espinoza, and testimonials. Based in Washington, working across the Pacific Northwest.",
+    description: "AI and SEO strategy, website development, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
     priority: "0.6",
     sitemap: true,
     body,
@@ -485,9 +498,8 @@ function testimonials(config) {
 }
 
 function services(config) {
-  const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>Digital Marketing Services</h1>
-      <p class="lead-sub">Professional video, photo, and digital content for small businesses, individuals, and one-time projects, without the full-scale agency budget.</p>`)}
-  <section class="offer-module offer-module-cards" aria-label="Services">
+  const body = `${studioHero("#services")}
+  <section class="offer-module offer-module-cards" id="services" aria-label="Services">
     <div class="service-board">
       ${offerItems()}
     </div>

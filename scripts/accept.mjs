@@ -88,7 +88,7 @@ check("nav has no dropdowns", !navMenu.includes("sub-menu") && !navMenu.includes
 const moreHtml = built.find((p) => p.path === "/more/").html;
 const moreBoard = moreHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
 const moreCells = [...moreBoard.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
-check("more page lists portfolio, hispanic marketing, about, and testimonials", JSON.stringify(moreCells) === JSON.stringify([["/portfolio/", "Portfolio"], ["/marketing-digital-en-espanol/", "Hispanic marketing"], ["/about/", "About"], ["/testimonials/", "Testimonials"]]));
+check("more page lists the services that are not on the homepage", JSON.stringify(moreCells) === JSON.stringify([["/ai-seo/", "AI &amp; Seo Strategy"], ["/website-development/", "Website Development"], ["/graphic-design/", "Graphic Design"], ["/private-chef/", "Private Chef Services"]]));
 check("more page matches the services card layout", moreHtml.includes('class="service-board"') && moreHtml.includes('class="hero-photo"') && !moreHtml.includes("sub-menu"));
 const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
 check("home services are a short list", JSON.stringify(homeCards) === JSON.stringify([["/video-para-negocios/", "Video"], ["/photo/", "Photo"], ["/digital-marketing/", "Social Media Content"], ["/marketing-digital-en-espanol/", "Spanish Marketing"], ["/services/", "View All"]]));

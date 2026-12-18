@@ -439,46 +439,60 @@ function setupThanks() {
 }
 
 function setupHeroRotate() {
-  const slot = document.querySelector(".home-hero .hero-slot");
-  const premium = document.querySelector(".home-hero .hero-premium");
-  if (!slot || !premium) return;
-  const words = ["Video", "Photo", "Web", "Content"];
-
-  const buildPhrase = (word) => {
-    const phrase = document.createElement("span");
-    phrase.className = "hero-phrase hero-word-motion";
-    const chars = [...word];
-    const mid = (chars.length - 1) / 2;
-    chars.forEach((ch, index) => {
-      const letter = document.createElement("span");
-      letter.className = "hero-letter";
-      letter.textContent = ch;
-      const peak = mid ? (1 - Math.abs(index - mid) / mid) * 18 : 0;
-      letter.style.setProperty("--from-x", `${index % 2 === 0 ? -42 : 42}px`);
-      letter.style.setProperty("--from-y", `${-peak}px`);
-      letter.style.animationDelay = `${index * 35}ms`;
-      phrase.appendChild(letter);
-    });
-    return phrase;
-  };
-
-  const show = (word) => {
-    const phrase = buildPhrase(word);
-    const current = slot.querySelector(".hero-word-motion");
-    if (current) current.replaceWith(phrase);
-    else slot.appendChild(phrase);
-  };
-
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (reduce.matches) return;
-  show(words[0]);
-  let index = 0;
-  const timer = window.setInterval(() => {
-    index = (index + 1) % words.length;
-    show(words[index]);
-  }, 2600);
+  const timers = [];
+  document.querySelectorAll("[data-hero-rotate]").forEach((slot) => {
+    const words = slot.dataset.heroWords
+      ? slot.dataset.heroWords.split("|").filter(Boolean)
+      : ["Video", "Photo", "Web", "Content"];
+    const step = slot.parentElement?.querySelector("[data-hero-step]");
+    const buildPhrase = (word) => {
+      const phrase = document.createElement("span");
+      phrase.className = "hero-phrase hero-word-motion";
+      const chars = [...word];
+      const mid = (chars.length - 1) / 2;
+      let index = 0;
+      word.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          phrase.appendChild(document.createTextNode(" "));
+          index += [...part].length;
+          return;
+        }
+        const token = document.createElement("span");
+        token.className = "hero-token";
+        [...part].forEach((ch) => {
+          const letter = document.createElement("span");
+          letter.className = "hero-letter";
+          letter.textContent = ch;
+          const peak = mid ? (1 - Math.abs(index - mid) / mid) * 18 : 0;
+          letter.style.setProperty("--from-x", `${index % 2 === 0 ? -42 : 42}px`);
+          letter.style.setProperty("--from-y", `${-peak}px`);
+          letter.style.animationDelay = `${index * 35}ms`;
+          token.appendChild(letter);
+          index += 1;
+        });
+        phrase.appendChild(token);
+      });
+      return phrase;
+    };
+    const show = (word, index) => {
+      const phrase = buildPhrase(word);
+      const current = slot.querySelector(".hero-word-motion");
+      if (current) current.replaceWith(phrase);
+      else slot.appendChild(phrase);
+      if (step) step.textContent = String(index + 1);
+    };
+    show(words[0], 0);
+    let index = 0;
+    timers.push(window.setInterval(() => {
+      index = (index + 1) % words.length;
+      show(words[index], index);
+    }, 2600));
+  });
   reduce.addEventListener("change", () => {
-    if (reduce.matches) window.clearInterval(timer);
+    if (reduce.matches) timers.forEach((timer) => window.clearInterval(timer));
   });
 }
 
