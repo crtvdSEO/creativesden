@@ -21,10 +21,6 @@ const AUDIT_FAQS = [
     a: "No. Reviso lo que tengas: Google, Maps, redes y sitio si existe.",
   },
   {
-    q: "¿En cuánto tiempo?",
-    a: "[DENNIS: tiempo real de entrega]",
-  },
-  {
     q: "¿Esto es para cualquier negocio?",
     a: "Es para negocios hispanos locales; el cupo es de 10 para poder hacerlo bien.",
   },
@@ -38,10 +34,6 @@ const AUDIT_FAQS_EN = [
   {
     q: "Do I need a website?",
     a: "No. I review what you already have: Google, Maps, social accounts, and a site if one exists.",
-  },
-  {
-    q: "How long does it take?",
-    a: "[DENNIS: tiempo real de entrega]",
   },
   {
     q: "Is this for any business?",
@@ -135,6 +127,13 @@ function honeypot(id = "cd_hp") {
   <input type="hidden" name="cd_opened" value="">`;
 }
 
+function consentField(lang = "en") {
+  const copy = lang === "es"
+    ? `Acepto que me contactes sobre esto. <a href="/privacy/">Privacidad</a>`
+    : `I agree you can contact me about this. <a href="/privacy/">Privacy</a>`;
+  return `<div class="form-group form-consent"><label><input name="consent" type="checkbox" value="yes" required> <span>${copy}</span></label></div>`;
+}
+
 function doc(config, page) {
   return {
     ...page,
@@ -171,11 +170,10 @@ function reachOutStepsSpanish() {
   ]);
 }
 
-// Service cards shared by the homepage grid and the /services/ cards.
-// The mountain line belongs to these cards only.
+// Service cards shared by the homepage list and the /services/ cards.
 function offerCard({ href, label, blurb, cta = false }) {
-  const more = cta ? `<span class="offer-cta"><span>Learn more</span></span>` : "";
-  return `<a class="offer-item" href="${href}">${mountainLine()}<h3>${esc(label)}</h3><p>${esc(blurb)}</p>${more}</a>`;
+  const more = cta ? `<span class="offer-more">Learn more</span>` : "";
+  return `<a class="offer-item" href="${href}"><h3>${esc(label)}</h3><p>${esc(blurb)}</p><span class="offer-go">${more}<span class="offer-arrow" aria-hidden="true"></span></span></a>`;
 }
 
 function offerItems() {
@@ -193,14 +191,11 @@ function offerItems() {
 
 function homeOfferItems() {
   const cards = [
-    {
-      href: "/digital-marketing/",
-      label: "Digital Marketing",
-      blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI.",
-      cta: true,
-    },
-    ...SERVICE_OFFERS.filter((item) => item.href !== "/private-chef/").map((item) => ({ ...item, cta: true })),
-    { href: "/services/", label: "View all", blurb: "See every service." },
+    { href: "/video-para-negocios/", label: "Video", blurb: "Reels, business video, and event video, shot and edited for you.", cta: true },
+    { href: "/photo/", label: "Photo", blurb: "Photography for businesses, food, and celebrations.", cta: true },
+    { href: "/digital-marketing/", label: "Social Media Content", blurb: "Content, advertising, and a clean presence for major platforms (IG/FB/TikTok/YouTube).", cta: true },
+    { href: "/marketing-digital-en-espanol/", label: "Spanish Marketing", blurb: "¿Estás listo para la era AI?", cta: true },
+    { href: "/services/", label: "View All", blurb: "See every service." },
   ];
   return cards.map((item) => offerCard(item)).join("\n        ");
 }
@@ -211,11 +206,11 @@ function workPanel({ helpHref = "/services/", helpCta = "Start Creating Today" }
     <div class="work-panel">
       <a class="work-cell" href="/about/">
         <img src="/media/dennis-bio.jpg" alt="Dennis Espinoza with a camera" width="1400" height="935">
-        <span class="work-copy"><h2>Who am I?</h2><span class="work-blurb">I am a bilingual marketer based in Tacoma with 10+ years in marketing, social media management, content creating, and kitchens. You work directly with me once we get started.</span><span class="work-more"><span>Read more</span></span></span>
+        <span class="work-copy"><h2>Who am I?</h2><span class="work-blurb">I am a bilingual marketer based in Tacoma, Wa., with 10+ years of experience in digital marketing, social media management and content creating. You work directly with me once we get started on your project!</span><span class="work-more"><span>Read more</span></span></span>
       </a>
       <a class="work-cell" href="${helpHref}">
         <img src="/media/how-we-help.jpg" alt="Dennis Espinoza holding a Nikon camera in low light" width="1600" height="1064">
-        <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">Digital marketing in English and Spanish, videography, photography, AI and SEO strategy, website development, graphic design, and private chef dinners. Tell me what you need and I'll quote the project.</span><span class="work-more"><span>${esc(helpCta)}</span></span></span>
+        <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">I bring premium agency level knowledge to businesses, one-time projects, individuals, and families, without an agency level budget. Digital marketing in English and Spanish, videography, photography, website development, graphic design, and private chef dinners.</span><span class="work-more"><span>${esc(helpCta)}</span></span></span>
       </a>
     </div>
   </section>`;
@@ -226,8 +221,9 @@ function contactNow(className) {
 }
 
 function home(config) {
-  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span>Is your business</span><span>up to date in the AI era?</span></h1>
-      <p class="lead-sub">I offer budget friendly solutions for video, photo, social media, and digital content in English and Spanish. I also capture family celebrations and special moments you'll want to relive forever.</p>
+  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span class="hero-seo">Premium digital content. Budget friendly at Creative's Den.</span><span class="hero-visual" aria-hidden="true"><span class="hero-line hero-premium">Premium</span><span class="hero-line hero-slot" data-hero-rotate><span class="hero-phrase-box"><span class="hero-phrase hero-word-motion">Video</span><span class="hero-phrase hero-word-still">Content</span></span></span></span></h1>
+      <p class="hero-sign" aria-hidden="true"><span class="hero-sign-name">Services</span><span class="hero-sign-name">At</span><span class="hero-sign-name">Creative's</span><span class="hero-sign-den">Den</span></p>
+      <p class="lead-sub">Video, photo, social media, and digital content services for marketing, branding, your website, and online presence in English and Spanish. I help small businesses, individuals, and one-time projects without an agency level budget. I also capture family celebrations and special moments you'll want to relive forever.</p>
       <div class="hero-buttons">
         ${contactNow("btn btn-primary")}
       </div>`, true, "", `<a class="hero-scroll" href="#work">Scroll down</a>`)}
@@ -237,7 +233,7 @@ function home(config) {
       <header class="offer-head">
         <h2 id="offer-title"><span>What type of digital marketing</span><span>services do we help with?</span></h2>
       </header>
-      <div class="offer-grid">
+      <div class="offer-list">
         ${homeOfferItems()}
       </div>
       ${trustModules()}
@@ -360,6 +356,7 @@ function contact(config) {
               <input type="hidden" name="request" value="Please call this number within the hour if you can.">
               ${honeypot("cd_hp_call")}
               <input id="callback-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="share your number with me" aria-label="share your number with me">
+              ${consentField("en")}
               <button class="btn btn-primary" type="submit"><span>Request a call</span></button>
               <p class="form-message" id="callbackMessage" role="alert"></p>
             </form>
@@ -393,6 +390,9 @@ function contact(config) {
             <option value="marketing-digital">Digital Marketing in Spanish</option>
             <option value="video">Videography Services</option>
             <option value="foto">Photography services</option>
+            <option value="quinceanera">Quinceañera</option>
+            <option value="wedding">Wedding</option>
+            <option value="restaurant">Restaurant</option>
             <option value="ai-seo">AI &amp; Seo Strategy</option>
             <option value="website-development">Website Development</option>
             <option value="graphic-design">Graphic Design</option>
@@ -409,11 +409,12 @@ function contact(config) {
           <label for="message">Project Details *</label>
           <textarea id="message" name="message" rows="6" required placeholder="Tell us about your project, timeline, and any specific requirements..."></textarea>
         </div>
+        ${consentField("en")}
         <div class="form-group">
           <label for="budget">Budget Range *</label>
           <select id="budget" name="budget" required>
             <option value="">Select budget range...</option>
-            <option value="under-1000">Under $1,000</option>
+            <option value="500-1000">$500 – $1,000</option>
             <option value="1000-5000">$1,000 - $5,000</option>
             <option value="5000-10000">$5,000 - $10,000</option>
             <option value="10000-25000">$10,000 - $25,000</option>
@@ -559,6 +560,7 @@ function auditoria(config) {
           <p class="field-note">Si marcas sí, Dennis revisa el caso antes de aceptar el lugar. No es un rechazo automático.</p>
         </div>
         <div class="form-group"><label for="mensaje">Algo más que deba saber (opcional)</label><textarea id="mensaje" name="mensaje" rows="4"></textarea></div>
+        ${consentField("es")}
         <button class="btn btn-primary" type="submit" id="auditSubmit"><span data-submit-label>${wait ? "Unirme a la lista de espera" : "Reservar mi auditoría gratis"}</span></button>
         <p class="form-message" id="auditMessage" role="alert"></p>
       </form>
@@ -687,6 +689,7 @@ function freeAudit(config) {
           <p class="field-note">If you mark yes, Dennis reviews the case before accepting the spot. It is not an automatic rejection.</p>
         </div>
         <div class="form-group"><label for="mensaje">Anything else I should know (optional)</label><textarea id="mensaje" name="mensaje" rows="4"></textarea></div>
+        ${consentField("en")}
         <button class="btn btn-primary" type="submit" id="auditSubmit"><span data-submit-label>${wait ? "Join the waitlist" : "Reserve my free audit"}</span></button>
         <p class="form-message" id="auditMessage" role="alert"></p>
       </form>
@@ -857,6 +860,7 @@ const TRUST_MODULES = [
   ["Connected", "direct access to me", "/contact/"],
   ["5.0", "star rating in Google", "https://maps.app.goo.gl/Vsvh32xA3cCmQTHs9"],
   ["Expert", "In The Local Market", "/about/"],
+  ["Bilingual", "English & Spanish", "/about/"],
 ];
 
 function trustModules() {
@@ -897,7 +901,7 @@ function lane(config, lanePage) {
     : "";
   const heading = `${laneCrumb(lanePage)}<h1 class="hero-title">${esc(lanePage.h1)}</h1>
       <p class="lead-sub">${esc(lanePage.forWho)}</p>
-      <div class="hero-buttons"><a class="btn btn-primary" href="${contactHref}"><span>Start Creating Today</span></a></div>`;
+      <div class="hero-buttons"><a class="btn btn-primary" href="${contactHref}"><span>${es ? "Contáctame ahora" : "Start Creating Today"}</span></a></div>`;
   const trust = `<section class="trust-bar" aria-label="Trust">${trustPoints()}${twin}</section>`;
   const cards = `<section class="offer-module offer-module-cards" aria-label="${es ? "Respuestas" : "Answers"}">
     <div class="lane-board">
@@ -1031,7 +1035,7 @@ const LANES = [
     description: "Photography for businesses, restaurants, and celebrations across Washington and the Pacific Northwest, with Dennis Espinoza.",
     h1: "Photo services for businesses and events",
     serviceName: "Photo services",
-    hero: "/media/cocteles-tequila-bar-mazatlan-washington.webp",
+    hero: "/media/cocteles-tequila-bar-pnw-graham.webp",
     extra: `<p>More on specific shoots: <a href="/contenido-restaurantes/">restaurants</a>, <a href="/quinceaneras/">quinceañeras</a>, and <a href="/bodas/">weddings</a>.</p>`,
     forWho: "Businesses and families in Washington and the Pacific Northwest that need photographs of the food, the product, the space, the team, or the celebration.",
     included: [
@@ -1047,7 +1051,7 @@ const LANES = [
       { q: "What does it cost?", a: "Minimum $500 for us to come out. After that, the quote depends on hours on site, editing, deliverables, distance, and the kind of job. I don't publish an hourly rate." },
     ],
     images: [
-      "margarita-tequila-1800-mazatlan.webp",
+      "margarita-tequila-1800-pnw-graham.webp",
       "quinceanera-vestido-rosa-grupo-washington.webp",
       "propuesta-matrimonio-corazon-luces.webp",
     ],
@@ -1138,6 +1142,7 @@ const LANES = [
     file: "contenido-restaurantes/index.html",
     path: "/contenido-restaurantes/",
     lang: "en",
+    tipo: "restaurant",
     title: "Restaurant photo and video | Creative's Den",
     description: "Photo, video, and social posts for restaurants. Real work for Pimienta, Greenbridge, and other Pacific Northwest restaurants.",
     h1: "Content that fills tables",
@@ -1163,7 +1168,7 @@ const LANES = [
     ],
     images: [
       "plato-carne-restaurante-washington.webp",
-      "cocteles-tequila-bar-mazatlan-washington.webp",
+      "cocteles-tequila-bar-pnw-graham.webp",
       "pimienta-brunch-domingo-grafica.webp",
     ],
   },
@@ -1171,6 +1176,7 @@ const LANES = [
     file: "quinceaneras/index.html",
     path: "/quinceaneras/",
     lang: "en",
+    tipo: "quinceanera",
     priceKind: "quince",
     title: "Quinceañera photographer in Washington | Creative's Den",
     description: "Quinceañera photo and video in Washington. Ceremony, party, and portraits with Dennis Espinoza, based in Tacoma.",
@@ -1236,6 +1242,7 @@ const LANES = [
     file: "bodas/index.html",
     path: "/bodas/",
     lang: "en",
+    tipo: "wedding",
     priceKind: "both",
     title: "Wedding photographer in Washington | Creative's Den",
     description: "Wedding photo and video in Washington with Dennis Espinoza. Based in Tacoma, with travel quoted up front.",
@@ -1270,6 +1277,9 @@ function guide(config, g) {
   const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>${esc(g.h1)}</h1>`)}
   <section class="band">
     <div class="container narrow stack">
+      <p class="guide-byline">Dennis Espinoza · Updated ${esc(config.LASTMOD)}</p>
+      <h2>Steps</h2>
+      ${steps(g.steps)}
       ${g.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
       <p><a href="/auditoria-ia/" data-audit-cta data-placement="guide">Auditoría gratis de visibilidad en IA</a> is for Hispanic business owners. That page is in Spanish, and the cap is 10.</p>
     </div>
@@ -1303,6 +1313,11 @@ const GUIDES = [
     title: "How a local business shows up in AI | Creative's Den",
     description: "What ChatGPT, Claude, Gemini, Perplexity, Google, and Maps look at before they recommend a local business. Then, the free audit.",
     h1: "What AI looks at before it recommends your business",
+    steps: [
+      "Make the business name, the city, and what you sell match on the listing, the site, and the social accounts.",
+      "Check that Google and Maps show the real business.",
+      "If you want those sources read together, that is the free audit. The page is in Spanish, and the cap is 10.",
+    ],
     paragraphs: [
       "A customer no longer only opens Google. They ask ChatGPT, Claude, Gemini, or Perplexity, and they also look at Maps. If those answers don't name you, they are naming someone else.",
       "AI does not guess your business. It leans on what is published and can be cross-checked: the business name, the city, what you sell, the site if you have one, social accounts, and what Google and Maps show. If the name changes between the listing, the sign, and Instagram, it is easier to get lost.",
@@ -1316,6 +1331,11 @@ const GUIDES = [
     title: "How a local business shows up on Google Maps | Creative's Den",
     description: "What to check on a Google Maps listing so a local business in Tacoma is easy to understand. No tricks, and no agency in the middle.",
     h1: "How to show up on Google Maps with a local business",
+    steps: [
+      "Make the name match the sign and the social accounts.",
+      "Use the real category, hours, phone, photos, and city.",
+      "Keep reviews from real customers.",
+    ],
     paragraphs: [
       "Maps is the list a lot of people use to decide who to call. If the listing doesn't exist, is in someone else's name, or doesn't say what you sell, the customer moves on.",
       "The useful parts are concrete. The name has to match the sign and the social accounts. The category has to be yours, not a generic one. The hours, the phone, and the photos have to be the real business. The city — Tacoma or another city in Washington — has to be right.",
@@ -1324,6 +1344,29 @@ const GUIDES = [
     ],
   },
 ];
+
+function privacy(config) {
+  const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1>Privacy</h1>`)}
+  <section class="band">
+    <div class="container narrow stack">
+      <p>When you use a form on this site, you send me your name, email, phone, and what you write about the project. I use that to reply to you. I don't sell the list.</p>
+      <p>The callback form asks for your number so I can call you. That number is yours. My own number is not printed on this site.</p>
+      <p>The mobile bar can call me. It does not show the digits.</p>
+      <p>Photos and video on this site belong to Creative's Den.</p>
+      <p><a class="btn btn-primary" href="/contact/#contactForm"><span>Start Creating Today</span></a></p>
+    </div>
+  </section>`;
+  return doc(config, {
+    file: "privacy/index.html",
+    path: "/privacy/",
+    lang: "en",
+    title: "Privacy | Creative's Den",
+    description: "What Creative's Den does with the name, email, phone, and project details you send through a form.",
+    priority: "0.3",
+    sitemap: true,
+    body,
+  });
+}
 
 export function buildAll(config) {
   return [
@@ -1335,6 +1378,7 @@ export function buildAll(config) {
     more(config),
     testimonials(config),
     auditoria(config),
+    privacy(config),
     gracias(config),
     notFound(config),
     ...LANES.map((item) => lane(config, item)),

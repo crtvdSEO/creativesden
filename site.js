@@ -438,6 +438,50 @@ function setupThanks() {
   }
 }
 
+function setupHeroRotate() {
+  const slot = document.querySelector(".home-hero .hero-slot");
+  const premium = document.querySelector(".home-hero .hero-premium");
+  if (!slot || !premium) return;
+  const words = ["Video", "Photo", "Web", "Content"];
+
+  const buildPhrase = (word) => {
+    const phrase = document.createElement("span");
+    phrase.className = "hero-phrase hero-word-motion";
+    const chars = [...word];
+    const mid = (chars.length - 1) / 2;
+    chars.forEach((ch, index) => {
+      const letter = document.createElement("span");
+      letter.className = "hero-letter";
+      letter.textContent = ch;
+      const peak = mid ? (1 - Math.abs(index - mid) / mid) * 18 : 0;
+      letter.style.setProperty("--from-x", `${index % 2 === 0 ? -42 : 42}px`);
+      letter.style.setProperty("--from-y", `${-peak}px`);
+      letter.style.animationDelay = `${index * 35}ms`;
+      phrase.appendChild(letter);
+    });
+    return phrase;
+  };
+
+  const show = (word) => {
+    const phrase = buildPhrase(word);
+    const current = slot.querySelector(".hero-word-motion");
+    if (current) current.replaceWith(phrase);
+    else slot.appendChild(phrase);
+  };
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reduce.matches) return;
+  show(words[0]);
+  let index = 0;
+  const timer = window.setInterval(() => {
+    index = (index + 1) % words.length;
+    show(words[index]);
+  }, 2600);
+  reduce.addEventListener("change", () => {
+    if (reduce.matches) window.clearInterval(timer);
+  });
+}
+
 function setupOfferParallax() {
   const panel = document.querySelector("#offer-title")?.closest(".offer-panel");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -463,6 +507,7 @@ function setupOfferParallax() {
 }
 
 setupNav();
+setupHeroRotate();
 setupTracking();
 setupPortfolio();
 setupOfferParallax();

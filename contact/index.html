@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://creativesden.vercel.app/media/og-creatives-den.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Drink at the bar during the Mazatlan Mexican Restaurant shoot">
+<meta property="og:image:alt" content="Creative's Den">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contact | Creative's Den">
 <meta name="twitter:description" content="Based in Washington, with projects across the state and the Pacific Northwest. Reach out directly.">
@@ -80,6 +80,7 @@
   </div>
   <input type="hidden" name="cd_opened" value="">
               <input id="callback-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="share your number with me" aria-label="share your number with me">
+              <div class="form-group form-consent"><label><input name="consent" type="checkbox" value="yes" required> <span>I agree you can contact me about this. <a href="/privacy/">Privacy</a></span></label></div>
               <button class="btn btn-primary" type="submit"><span>Request a call</span></button>
               <p class="form-message" id="callbackMessage" role="alert"></p>
             </form>
@@ -117,6 +118,9 @@
             <option value="marketing-digital">Digital Marketing in Spanish</option>
             <option value="video">Videography Services</option>
             <option value="foto">Photography services</option>
+            <option value="quinceanera">Quinceañera</option>
+            <option value="wedding">Wedding</option>
+            <option value="restaurant">Restaurant</option>
             <option value="ai-seo">AI &amp; Seo Strategy</option>
             <option value="website-development">Website Development</option>
             <option value="graphic-design">Graphic Design</option>
@@ -133,11 +137,12 @@
           <label for="message">Project Details *</label>
           <textarea id="message" name="message" rows="6" required placeholder="Tell us about your project, timeline, and any specific requirements..."></textarea>
         </div>
+        <div class="form-group form-consent"><label><input name="consent" type="checkbox" value="yes" required> <span>I agree you can contact me about this. <a href="/privacy/">Privacy</a></span></label></div>
         <div class="form-group">
           <label for="budget">Budget Range *</label>
           <select id="budget" name="budget" required>
             <option value="">Select budget range...</option>
-            <option value="under-1000">Under $1,000</option>
+            <option value="500-1000">$500 – $1,000</option>
             <option value="1000-5000">$1,000 - $5,000</option>
             <option value="5000-10000">$5,000 - $10,000</option>
             <option value="10000-25000">$10,000 - $25,000</option>
@@ -171,6 +176,7 @@
     <div class="footer-bottom">
       <p>&copy; 2026 Creative's Den. All rights reserved.</p>
       <p class="footer-copyright">Photos and video on this site belong to Creative's Den. Ask before you use them.</p>
+      <p><a href="/privacy/">Privacy</a></p>
     </div>
   </div>
 </footer>

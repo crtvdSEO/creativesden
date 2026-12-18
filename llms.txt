@@ -1,0 +1,19 @@
+# Creative's Den
+
+> Dennis Espinoza. Video, photo, social media, and digital content for small businesses, individuals, and family celebrations. Based in Tacoma, working across Washington and the Pacific Northwest. English and Spanish.
+
+The studio phone number is not published on the site.
+
+## Pages
+
+- https://creativesden.vercel.app/: homepage
+- https://creativesden.vercel.app/services/: services
+- https://creativesden.vercel.app/portfolio/: portfolio
+- https://creativesden.vercel.app/about/: about
+- https://creativesden.vercel.app/contact/: contact
+- https://creativesden.vercel.app/testimonials/: Google reviews
+- https://creativesden.vercel.app/marketing-digital-en-espanol/: marketing in Spanish
+- https://creativesden.vercel.app/auditoria-ia/: free AI visibility audit in Spanish, capped at 10 Hispanic businesses, not in the sitemap
+- https://creativesden.vercel.app/privacy/: privacy
+- https://creativesden.vercel.app/guias/como-aparecer-en-la-ia/: what AI looks at before it recommends a business
+- https://creativesden.vercel.app/guias/como-salir-en-google-maps/: how a local business shows up on Google Maps

@@ -39,6 +39,26 @@ ${PHOTOS.map((photo) => `    <image:image><image:loc>${abs(config.SITE_URL, `/me
 `;
 writeFileSync(join(root, "sitemap-images.xml"), imageSitemap);
 writeFileSync(join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${abs(config.SITE_URL, "/sitemap.xml")}\nSitemap: ${abs(config.SITE_URL, "/sitemap-images.xml")}\n`);
+writeFileSync(join(root, "llms.txt"), `# Creative's Den
+
+> Dennis Espinoza. Video, photo, social media, and digital content for small businesses, individuals, and family celebrations. Based in Tacoma, working across Washington and the Pacific Northwest. English and Spanish.
+
+The studio phone number is not published on the site.
+
+## Pages
+
+- ${abs(config.SITE_URL, "/")}: homepage
+- ${abs(config.SITE_URL, "/services/")}: services
+- ${abs(config.SITE_URL, "/portfolio/")}: portfolio
+- ${abs(config.SITE_URL, "/about/")}: about
+- ${abs(config.SITE_URL, "/contact/")}: contact
+- ${abs(config.SITE_URL, "/testimonials/")}: Google reviews
+- ${abs(config.SITE_URL, "/marketing-digital-en-espanol/")}: marketing in Spanish
+- ${abs(config.SITE_URL, "/auditoria-ia/")}: free AI visibility audit in Spanish, capped at 10 Hispanic businesses, not in the sitemap
+- ${abs(config.SITE_URL, "/privacy/")}: privacy
+- ${abs(config.SITE_URL, "/guias/como-aparecer-en-la-ia/")}: what AI looks at before it recommends a business
+- ${abs(config.SITE_URL, "/guias/como-salir-en-google-maps/")}: how a local business shows up on Google Maps
+`);
 writeFileSync(join(root, "audit-status.json"), `${JSON.stringify({
   cap: config.AUDIT_SPOTS_CAP,
   taken: config.AUDIT_SPOTS_TAKEN,
@@ -65,6 +85,7 @@ for (const file of [
   "lead.css",
   "site.js",
   "robots.txt",
+  "llms.txt",
   "sitemap.xml",
   "sitemap-images.xml",
   "audit-status.json",

@@ -84,23 +84,24 @@ function menuItem(path, href, label, className) {
   return `<li><a href="${href}" class="${className}${active ? " active" : ""}"${active ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
 }
 
-function createLink(path, className) {
+function createLink(path, className, label) {
   const onService = path === "/services/" || path === "/digital-marketing/" || SERVICE_OFFERS.some((item) => item.href === path && item.href !== "/marketing-digital-en-espanol/");
-  return `<li><a href="/services/" class="${className}${onService ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>Create</a></li>`;
+  return `<li><a href="/services/" class="${className}${onService ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
 }
 
-function moreLink(path, className) {
+function moreLink(path, className, label) {
   const onMore = path === "/more/" || path === "/portfolio/" || path === "/about/" || path === "/testimonials/" || path === "/marketing-digital-en-espanol/";
-  return `<li><a href="/more/" class="${className}${onMore ? " active" : ""}"${path === "/more/" ? ' aria-current="page"' : ""}>More</a></li>`;
+  return `<li><a href="/more/" class="${className}${onMore ? " active" : ""}"${path === "/more/" ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
 }
 
-function siteMenu(path, { footer = false } = {}) {
+function siteMenu(path, { footer = false, lang = "en" } = {}) {
   const className = footer ? "footer-link" : "nav-link";
+  const es = lang === "es";
   return [
-    menuItem(path, "/", "Home", className),
-    createLink(path, className),
-    menuItem(path, "/contact/", "Contact", className),
-    moreLink(path, className),
+    menuItem(path, "/", es ? "Inicio" : "Home", className),
+    createLink(path, className, es ? "Crear" : "Create"),
+    menuItem(path, "/contact/", es ? "Contacto" : "Contact", className),
+    moreLink(path, className, es ? "Más" : "More"),
   ].join("");
 }
 
@@ -118,7 +119,7 @@ function nav(path, lang) {
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
         <span></span><span></span><span></span>
       </button>
-      <ul class="nav-menu" id="navMenu">${siteMenu(path)}</ul>
+      <ul class="nav-menu" id="navMenu">${siteMenu(path, { lang })}</ul>
     </div>
   </nav>`;
 }
@@ -275,7 +276,13 @@ export function renderDocument({
   const canonical = abs(config.SITE_URL, path);
   const image = abs(config.SITE_URL, ogImage);
   const locale = lang === "es" ? "es_US" : "en_US";
-  const footerMenu = siteMenu(path, { footer: true });
+  const footerMenu = siteMenu(path, { footer: true, lang });
+  const skip = lang === "es" ? "Saltar al contenido" : "Skip to content";
+  const rights = lang === "es" ? "Todos los derechos reservados." : "All rights reserved.";
+  const photoNote = lang === "es"
+    ? "Las fotos y el video de este sitio son de Creative's Den. Pide permiso antes de usarlos."
+    : "Photos and video on this site belong to Creative's Den. Ask before you use them.";
+  const privacyLabel = lang === "es" ? "Privacidad" : "Privacy";
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -295,7 +302,7 @@ export function renderDocument({
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Drink at the bar during the Mazatlan Mexican Restaurant shoot">
+<meta property="og:image:alt" content="Creative's Den">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -311,7 +318,7 @@ ${gaSnippet(config)}
 ${jsonLdScripts(jsonLd)}
 </head>
 <body>
-<a class="skip-link" href="#content">Skip to content</a>
+<a class="skip-link" href="#content">${skip}</a>
 <header class="mast">
 ${nav(path, lang)}
 </header>
@@ -326,8 +333,9 @@ ${footerCta(config, path, lang)}
       <ul class="footer-menu">${footerMenu}</ul>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 Creative's Den. All rights reserved.</p>
-      <p class="footer-copyright">Photos and video on this site belong to Creative's Den. Ask before you use them.</p>
+      <p>&copy; 2026 Creative's Den. ${rights}</p>
+      <p class="footer-copyright">${photoNote}</p>
+      <p><a href="/privacy/">${privacyLabel}</a></p>
     </div>
   </div>
 </footer>

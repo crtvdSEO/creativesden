@@ -67,7 +67,14 @@ check("english free audit is not built", built.every((p) => p.path !== "/free-au
 check("contact form keeps the budget range", /name="budget"/i.test(built.find((p) => p.path === "/contact/").html));
 check("services page dropped generic SEO copy", !/Local SEO|GBP support/i.test(built.find((p) => p.path === "/services/").html));
 const homeHtml = built.find((p) => p.path === "/").html;
-check("home h1 is the business AI line", homeHtml.includes("Is your business") && homeHtml.includes("up to date in the AI era?"));
+const homeH1 = homeHtml.match(/<h1[\s\S]*?<\/h1>/)[0];
+check("home h1 is the seo sentence", homeH1.includes("Premium digital content. Budget friendly at Creative's Den."));
+check("rotating hero words are visual only", homeH1.includes('class="hero-visual" aria-hidden="true"') && homeH1.includes(">Video<") && homeH1.includes(">Content<") && !homeH1.includes("Social Media") && !homeH1.includes("hero-dash") && !homeH1.includes("hero-mark"));
+check("homepage skips the ai-era line", !homeHtml.includes("Is your business up to date") && !homeHtml.includes("al día en la era"));
+const homeSign = homeHtml.slice(homeHtml.indexOf("</h1>"), homeHtml.indexOf('class="lead-sub"'));
+check("studio signature is the small line under the hero", homeSign.includes('class="hero-sign"') && homeSign.includes(">At<") && homeSign.includes(">Creative's<") && homeSign.includes('class="hero-sign-den"') && homeSign.includes(">Den<") && homeSign.includes(">Services<") && !homeHtml.includes("hero-mark"));
+check("home lead is the content line", homeHtml.includes("Video, photo, social media, and digital content services for marketing, branding, your website, and online presence in English and Spanish. I help small businesses, individuals, and one-time projects without an agency level budget. I also capture family celebrations and special moments you'll want to relive forever."));
+check("home trust list is gone", !homeHtml.includes("hero-trust") && !homeHtml.includes("Hundreds of reviews managed") && !homeHtml.includes("Bilingual content that converts"));
 check("home has no client proof strip", !homeHtml.includes("Negocios que han confiado"));
 check("audit page stays Spanish", built.find((p) => p.path === "/auditoria-ia/").html.includes('<html lang="es">') && built.find((p) => p.path === "/auditoria-ia/").html.includes("¿Tu negocio es visible") && built.find((p) => p.path === "/auditoria-ia/").html.includes("en la era de la IA?"));
 
@@ -83,9 +90,8 @@ const moreBoard = moreHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0
 const moreCells = [...moreBoard.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
 check("more page lists portfolio, hispanic marketing, about, and testimonials", JSON.stringify(moreCells) === JSON.stringify([["/portfolio/", "Portfolio"], ["/marketing-digital-en-espanol/", "Hispanic marketing"], ["/about/", "About"], ["/testimonials/", "Testimonials"]]));
 check("more page matches the services card layout", moreHtml.includes('class="service-board"') && moreHtml.includes('class="hero-photo"') && !moreHtml.includes("sub-menu"));
-const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
-const homeOfferOrder = ["/digital-marketing/", ...serviceOrder.filter((href) => href !== "/private-chef/"), "/services/"];
-check("home offer cards are the services in order", JSON.stringify(homeCards) === JSON.stringify(homeOfferOrder));
+const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
+check("home services are a short list", JSON.stringify(homeCards) === JSON.stringify([["/video-para-negocios/", "Video"], ["/photo/", "Photo"], ["/digital-marketing/", "Social Media Content"], ["/marketing-digital-en-espanol/", "Spanish Marketing"], ["/services/", "View All"]]));
 const serviceBoard = servicesHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
 const serviceCells = [...serviceBoard.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
 check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(["/digital-marketing/", ...serviceOrder]));
@@ -122,6 +128,22 @@ const aboutHtml = built.find((p) => p.path === "/about/").html;
 check("about drops the news outlet and telemundo ad", !aboutHtml.includes("News outlet") && !aboutHtml.includes("Camera footage for a broadcast report") && !aboutHtml.includes("Telemundo Oklahoma") && !aboutHtml.includes("facebook.com/share/v/1eFDcHuHoh") && !aboutHtml.includes("telemundooklahoma.com"));
 check("about experience heading", aboutHtml.includes("10+ years in marketing") && aboutHtml.includes("6 years at agency level") && !aboutHtml.includes("15+ years") && !aboutHtml.includes("10+ years overall"));
 check("spanish audit stays off the sitemap", !sitemap.includes("/auditoria-ia/"));
+check("audit placeholder is gone", !audit.includes("tiempo real") && !audit.includes("[DENNIS:"));
+check("no Mazatlan or Puerto Vallarta on public pages", built.every((p) => !/mazatl[aá]n|puerto vallarta/i.test(p.html)));
+check("phone number is not printed", built.every((p) => !p.html.includes("253-921-4571")));
+const contactHtml = built.find((p) => p.path === "/contact/").html;
+check("contact services include quince, wedding, and restaurant", ["quinceanera", "wedding", "restaurant"].every((value) => contactHtml.includes(`value="${value}"`)));
+check("contact budget starts at the published minimum", contactHtml.includes("$500 – $1,000") && !contactHtml.includes("Under $1,000"));
+check("contact and audit forms ask for consent", contactHtml.includes('name="consent"') && audit.includes('name="consent"'));
+check("callback asks for the visitor phone only", contactHtml.includes('id="callback-phone"') && !contactHtml.includes("253-921-4571"));
+const privacyHtml = built.find((p) => p.path === "/privacy/")?.html || "";
+check("privacy page is published", privacyHtml.includes("<h1>Privacy</h1>") && privacyHtml.includes('rel="canonical"') && !privacyHtml.includes("hreflang"));
+check("guides name the author and list steps", ["/guias/como-aparecer-en-la-ia/", "/guias/como-salir-en-google-maps/"].every((guidePath) => {
+  const html = built.find((p) => p.path === guidePath).html;
+  return html.includes("Dennis Espinoza") && html.includes('class="steps"') && html.includes('dateModified":"2026-12-17"') && !html.includes("hreflang");
+}));
+check("spanish pages localize the menu", audit.includes(">Inicio<") && audit.includes(">Crear<") && audit.includes(">Contacto<") && audit.includes(">Más<") && audit.includes(">Privacidad<"));
+check("llms.txt names the site and skips the phone", existsSync(path.join(root, "llms.txt")) && readFileSync(path.join(root, "llms.txt"), "utf8").includes("Dennis Espinoza") && !readFileSync(path.join(root, "llms.txt"), "utf8").includes("253"));
 check("digital marketing landing page stays off the sitemap", !sitemap.includes("/digital-marketing/"));
 
 const server = await start(4179);

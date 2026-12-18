@@ -72,22 +72,22 @@ export const PHOTOS = [
     "altEs": "Garbanzos crujientes con limón, fotografía de aperitivo para restaurante en Washington"
   },
   {
-    "file": "cocteles-tequila-bar-mazatlan-washington.webp",
+    "file": "cocteles-tequila-bar-pnw-graham.webp",
     "w": 1600,
     "h": 1067,
     "cat": "restaurantes",
-    "label": "Mazatlan",
-    "altEn": "Tequila cocktails at the Mazatlan bar, restaurant content in Washington",
-    "altEs": "Cócteles de tequila en la barra de Mazatlan, contenido para restaurante en Washington"
+    "label": "PNW Mexican Restaurants, Graham",
+    "altEn": "Tequila cocktails at a Pacific Northwest Mexican restaurant in Graham",
+    "altEs": "Cócteles de tequila en un restaurante mexicano del Pacífico Noroeste en Graham"
   },
   {
-    "file": "margarita-tequila-1800-mazatlan.webp",
+    "file": "margarita-tequila-1800-pnw-graham.webp",
     "w": 1067,
     "h": 1600,
     "cat": "restaurantes",
-    "label": "Mazatlan",
-    "altEn": "Margarita made with 1800 tequila at Mazatlan, bar photography in Washington",
-    "altEs": "Margarita preparada con tequila 1800 en Mazatlan, fotografía de barra en Washington"
+    "label": "PNW Mexican Restaurants, Graham",
+    "altEn": "Margarita made with 1800 tequila at a Pacific Northwest Mexican restaurant in Graham",
+    "altEs": "Margarita preparada con tequila 1800 en un restaurante mexicano del Pacífico Noroeste en Graham"
   },
   {
     "file": "cocteles-bar-restaurante-seattle-tacoma.webp",
