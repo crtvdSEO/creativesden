@@ -94,6 +94,10 @@ for (const file of [
 ]) {
   cpSync(join(root, file), join(publish, file));
 }
+mkdirSync(join(publish, "src"), { recursive: true });
+for (const file of ["src/audit-state.mjs", "src/leads.mjs"]) {
+  cpSync(join(root, file), join(publish, file));
+}
 cpSync(join(root, "media"), join(publish, "media"), { recursive: true });
 
 console.log(`Built ${pages.length} pages from ${config.SITE_URL}`);
