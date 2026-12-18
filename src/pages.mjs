@@ -223,7 +223,7 @@ function contactNow(className) {
 function home(config) {
   const body = `${siteHero("/media/hero-museum.jpg", "Museum of Glass cone beside the water in Tacoma", `<h1 class="hero-title"><span class="hero-seo">Premium digital content. Budget friendly at Creative's Den.</span><span class="hero-visual" aria-hidden="true"><span class="hero-line hero-premium">Premium</span><span class="hero-line hero-slot" data-hero-rotate><span class="hero-phrase-box"><span class="hero-phrase hero-word-motion">Video</span><span class="hero-phrase hero-word-still">Content</span></span></span></span></h1>
       <p class="hero-sign" aria-hidden="true"><span class="hero-sign-name">Services</span><span class="hero-sign-name">At</span><span class="hero-sign-name">Creative's</span><span class="hero-sign-den">Den</span></p>
-      <p class="lead-sub">Video, photo, social media, and digital content services for marketing, branding, your website, and online presence in English and Spanish. I help small businesses, individuals, and one-time projects without an agency level budget. I also capture family celebrations and special moments you'll want to relive forever.</p>
+      <p class="lead-sub">I help small businesses, individuals, and one-time projects without an agency level budget. I also capture family celebrations and special moments you'll want to relive forever.</p>
       <div class="hero-buttons">
         ${contactNow("btn btn-primary")}
       </div>`, true, "", `<a class="hero-scroll" href="#work">Scroll down</a>`)}
