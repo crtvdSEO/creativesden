@@ -88,13 +88,13 @@ check("nav has no dropdowns", !navMenu.includes("sub-menu") && !navMenu.includes
 const moreHtml = built.find((p) => p.path === "/more/").html;
 const moreBoard = moreHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
 const moreCells = [...moreBoard.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
-check("more page lists the services that are not on the homepage", JSON.stringify(moreCells) === JSON.stringify([["/ai-seo/", "AI &amp; Seo Strategy"], ["/website-development/", "Website Development"], ["/graphic-design/", "Graphic Design"], ["/private-chef/", "Private Chef Services"]]));
+check("more page lists the services that are not on the homepage", JSON.stringify(moreCells) === JSON.stringify([["/website-development/", "Website Services"], ["/graphic-design/", "Graphic Design"], ["/private-chef/", "Private Chef Services"]]));
 check("more page matches the services card layout", moreHtml.includes('class="service-board"') && moreHtml.includes('class="hero-photo"') && !moreHtml.includes("sub-menu"));
 const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
 check("home services are a short list", JSON.stringify(homeCards) === JSON.stringify([["/video-para-negocios/", "Video"], ["/photo/", "Photo"], ["/digital-marketing/", "Social Media Content"], ["/marketing-digital-en-espanol/", "Spanish Marketing"], ["/services/", "View All"]]));
 const serviceBoard = servicesHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
 const serviceCells = [...serviceBoard.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
-check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(["/digital-marketing/", ...serviceOrder]));
+check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(serviceOrder.filter((href) => href !== "/ai-seo/")) && !serviceBoard.includes("/digital-marketing/") && !serviceBoard.includes("/ai-seo/") && serviceBoard.includes(">Website Services<"));
 check("services page hero is the only photo", (servicesHtml.match(/<main[\s\S]*<\/main>/)[0].match(/<img\b/g) || []).length === 1 && servicesHtml.includes('class="hero-photo"'));
 for (const href of serviceOrder.filter((item) => item !== "/marketing-digital-en-espanol/")) {
   const main = built.find((p) => p.path === href).html.match(/<main[\s\S]*<\/main>/)[0];
@@ -109,7 +109,7 @@ const enMarketing = built.find((p) => p.path === "/digital-marketing/").html;
 check("spanish marketing page is Spanish and has no English link", esMarketing.includes('<html lang="es">') && esMarketing.includes("Contáctame ahora") && esMarketing.includes("Llena la información.") && !esMarketing.includes(">English<") && !esMarketing.includes('href="/digital-marketing/"'));
 check("spanish marketing page uses the site hero", esMarketing.includes("site-hero") && esMarketing.includes("service-hero") && esMarketing.includes('class="hero-photo"'));
 check("english marketing page has no Spanish twin", enMarketing.includes('<html lang="en">') && !enMarketing.includes(">Español<") && !enMarketing.includes('lang="es"'));
-check("digital marketing is on the homepage and services page", homeHtml.includes('class="offer-item" href="/digital-marketing/"') && servicesHtml.includes('class="offer-item" href="/digital-marketing/"') && !navMenu.includes('href="/digital-marketing/"'));
+check("digital marketing stays on the homepage and off the services page", homeHtml.includes('class="offer-item" href="/digital-marketing/"') && !servicesHtml.includes('class="offer-item" href="/digital-marketing/"') && servicesHtml.includes('class="offer-item" href="/marketing-digital-en-espanol/"') && !navMenu.includes('href="/digital-marketing/"') && !navMenu.includes('href="/ai-seo/"'));
 check("digital marketing landing page is hidden", enMarketing.includes('content="noindex,follow"'));
 check("old spanish marketing path is not built", built.every((p) => p.path !== "/marketing-en-espanol/" && p.path !== "/marketing-digital/") && !existsSync(path.join(root, "marketing-en-espanol")) && !existsSync(path.join(root, "marketing-digital")));
 

@@ -73,8 +73,8 @@ export const SERVICE_OFFERS = [
   { href: "/marketing-digital-en-espanol/", label: "Digital Marketing in Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio." },
   { href: "/video-para-negocios/", label: "Videography Services", blurb: "Reels, business video, and event video, shot and edited for you." },
   { href: "/photo/", label: "Photography services", blurb: "Photography for businesses, food, and celebrations." },
-  { href: "/ai-seo/", label: "AI & Seo Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI." },
-  { href: "/website-development/", label: "Website Development", blurb: "Websites for local businesses, built or updated in WordPress, Wix, Squarespace, or Webflow." },
+  { href: "/ai-seo/", label: "AI & Seo Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI.", hidden: true },
+  { href: "/website-development/", label: "Website Services", blurb: "Websites for local businesses, built or updated in WordPress, Wix, Squarespace, or Webflow." },
   { href: "/graphic-design/", label: "Graphic Design", blurb: "Social graphics, flyers, and promotional pieces that look like your business." },
   { href: "/private-chef/", label: "Private Chef Services", blurb: "Private dinners. Travel is quoted before the date is booked." },
 ];
@@ -85,7 +85,7 @@ function menuItem(path, href, label, className) {
 }
 
 function createLink(path, className, label) {
-  const onService = path === "/services/" || path === "/digital-marketing/" || SERVICE_OFFERS.some((item) => item.href === path && item.href !== "/marketing-digital-en-espanol/");
+  const onService = path === "/services/" || path === "/digital-marketing/" || path === "/ai-seo/" || SERVICE_OFFERS.some((item) => item.href === path && item.href !== "/marketing-digital-en-espanol/");
   return `<li><a href="/services/" class="${className}${onService ? " active" : ""}"${path === "/services/" ? ' aria-current="page"' : ""}>${esc(label)}</a></li>`;
 }
 

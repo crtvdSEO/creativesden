@@ -177,16 +177,7 @@ function offerCard({ href, label, blurb, cta = false }) {
 }
 
 function offerItems() {
-  const cards = [
-    {
-      href: "/digital-marketing/",
-      label: "Digital Marketing",
-      blurb: "Content, advertising, and a clean presence on Google, Maps, social, and AI.",
-      cta: true,
-    },
-    ...SERVICE_OFFERS.map((item) => ({ ...item, cta: true })),
-  ];
-  return cards.map((item) => offerCard(item)).join("\n        ");
+  return SERVICE_OFFERS.filter((item) => !item.hidden).map((item) => offerCard({ ...item, cta: true })).join("\n        ");
 }
 
 function homeOfferItems() {
@@ -210,7 +201,7 @@ function workPanel({ helpHref = "/services/", helpCta = "Start Creating Today" }
       </a>
       <a class="work-cell" href="${helpHref}">
         <img src="/media/how-we-help.jpg" alt="Dennis Espinoza holding a Nikon camera in low light" width="1600" height="1064">
-        <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">I bring premium agency level knowledge to businesses, one-time projects, individuals, and families, without an agency level budget. Digital marketing in English and Spanish, videography, photography, website development, graphic design, and private chef dinners.</span><span class="work-more"><span>${esc(helpCta)}</span></span></span>
+        <span class="work-copy"><h2>How can we help?</h2><span class="work-blurb">I bring premium agency level knowledge to businesses, one-time projects, individuals, and families, without an agency level budget. Digital marketing in English and Spanish, videography, photography, website services, graphic design, and private chef dinners.</span><span class="work-more"><span>${esc(helpCta)}</span></span></span>
       </a>
     </div>
   </section>`;
@@ -239,7 +230,7 @@ const HOME_LISTED = new Set([
 
 function restOfferItems() {
   return SERVICE_OFFERS
-    .filter((item) => !HOME_LISTED.has(item.href))
+    .filter((item) => !item.hidden && !HOME_LISTED.has(item.href))
     .map((item) => offerCard({ ...item, cta: true }))
     .join("\n        ");
 }
@@ -468,7 +459,7 @@ function more(config) {
     path: "/more/",
     lang: "en",
     title: "More | Creative's Den",
-    description: "AI and SEO strategy, website development, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
+    description: "Website services, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
     priority: "0.6",
     sitemap: true,
     body,
@@ -502,7 +493,7 @@ function services(config) {
     path: "/services/",
     lang: "en",
     title: "Digital Marketing Services | Creative's Den",
-    description: "Digital marketing in English and Spanish, videography, photography, AI and SEO strategy, website development, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
+    description: "Digital marketing in Spanish, videography, photography, website services, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
     priority: "0.7",
     sitemap: true,
     body,
@@ -1121,10 +1112,10 @@ const LANES = [
     lang: "en",
     tipo: "website-development",
     priceKind: "web",
-    title: "Website Development in Washington | Creative's Den",
-    description: "Website development for local businesses in Washington. New sites and updates in WordPress, Wix, Squarespace, and Webflow.",
-    h1: "Website development for local businesses",
-    serviceName: "Website development",
+    title: "Website Services in Washington | Creative's Den",
+    description: "Website services for local businesses in Washington. New sites and updates in WordPress, Wix, Squarespace, and Webflow.",
+    h1: "Website services for local businesses",
+    serviceName: "Website services",
     hero: "/media/hero-marina.jpg",
     forWho: "Local businesses in Washington and the Pacific Northwest that need a new website, or an update to the one they already have. You work directly with Dennis.",
     included: [
