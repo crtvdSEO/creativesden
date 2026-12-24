@@ -91,7 +91,7 @@ const moreCells = [...moreBoard.matchAll(/<a class="offer-item" href="([^"]+)"[^
 check("more page lists the services that are not on the homepage", JSON.stringify(moreCells) === JSON.stringify([["/website-development/", "Website Services"], ["/graphic-design/", "Graphic Design"], ["/private-chef/", "Private Chef Services"]]));
 check("more page matches the services card layout", moreHtml.includes('class="service-board"') && moreHtml.includes('class="hero-photo"') && !moreHtml.includes("sub-menu"));
 const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
-check("home services are a short list", JSON.stringify(homeCards) === JSON.stringify([["/video-para-negocios/", "Video"], ["/photo/", "Photo"], ["/digital-marketing/", "Social Media Content"], ["/marketing-digital-en-espanol/", "Spanish Marketing"], ["/services/", "View All"]]));
+check("home services are a short list", JSON.stringify(homeCards) === JSON.stringify([["/video-para-negocios/", "Video"], ["/photo/", "Photo"], ["/digital-marketing/", "Social Media Content"], ["/marketing-digital-en-espanol/", "Spanish Marketing"], ["/portfolio/", "Portfolio"], ["/services/", "View All"]]));
 const serviceBoard = servicesHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
 const serviceCells = [...serviceBoard.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
 check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(serviceOrder.filter((href) => href !== "/ai-seo/")) && !serviceBoard.includes("/digital-marketing/") && !serviceBoard.includes("/ai-seo/") && serviceBoard.includes(">Website Services<"));

@@ -894,9 +894,9 @@ main > .band:first-child { padding-top: 4.75rem; }
 .filter-btn.active { background: #0066FF; border-color: #0066FF; }
 .portfolio-grid {
   display: block;
-  columns: 4;
-  column-gap: 10px;
-  max-width: 1080px;
+  columns: 3;
+  column-gap: 12px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 1.25rem 1.5rem;
   background: transparent;
@@ -931,18 +931,17 @@ main > .band:first-child { padding-top: 4.75rem; }
   inset: auto;
   width: 100%;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 0;
   background: transparent;
-  transform: scale(1.36);
-  will-change: transform;
+  transform: none;
 }
-.portfolio-grid .portfolio-item:hover img { transform: scale(1.36); }
+.portfolio-grid .portfolio-item:hover img { transform: none; }
 @media (max-width: 900px) {
-  .portfolio-grid { columns: 3; }
+  .portfolio-grid { columns: 2; }
 }
 @media (max-width: 640px) {
-  .portfolio-grid { columns: 2; }
+  .portfolio-grid { columns: 1; }
 }
 .portfolio-grid .portfolio-item.is-hidden { display: none; }
 .shot-label {

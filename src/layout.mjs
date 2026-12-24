@@ -76,7 +76,7 @@ export const SERVICE_OFFERS = [
   { href: "/ai-seo/", label: "AI & Seo Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI.", hidden: true },
   { href: "/website-development/", label: "Website Services", blurb: "Websites for local businesses, built or updated in WordPress, Wix, Squarespace, or Webflow." },
   { href: "/graphic-design/", label: "Graphic Design", blurb: "Social graphics, flyers, and promotional pieces that look like your business." },
-  { href: "/private-chef/", label: "Private Chef Services", blurb: "Private dinners. Travel is quoted before the date is booked." },
+  { href: "/private-chef/", label: "Private Chef Services", blurb: "Did you know, before all the marketing, we were in the culinary world? Come check it out." },
 ];
 
 function menuItem(path, href, label, className) {

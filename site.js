@@ -267,31 +267,6 @@ function setupPortfolio() {
       track("portfolio_filter", { category: filter });
     });
   });
-  if (!items.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const speeds = [0.06, 0.12, 0.04, 0.08];
-  let frame = 0;
-  const update = () => {
-    frame = 0;
-    const visible = items.filter((item) => !item.classList.contains("is-hidden"));
-    const cols = [...new Set(visible.map((item) => Math.round(item.getBoundingClientRect().left / 8) * 8))].sort((a, b) => a - b);
-    const mid = window.innerHeight / 2;
-    visible.forEach((item) => {
-      const rect = item.getBoundingClientRect();
-      const col = cols.indexOf(Math.round(rect.left / 8) * 8);
-      const speed = speeds[(col < 0 ? 0 : col) % speeds.length];
-      const progress = (mid - (rect.top + rect.height / 2)) / window.innerHeight;
-      const amount = Math.max(-1, Math.min(1, progress)) * speed;
-      const img = item.querySelector("img");
-      if (img) img.style.transform = `translate3d(0, ${(amount * rect.height).toFixed(1)}px, 0) scale(1.36)`;
-    });
-  };
-  const request = () => {
-    if (frame) return;
-    frame = requestAnimationFrame(update);
-  };
-  window.addEventListener("scroll", request, { passive: true });
-  window.addEventListener("resize", request);
-  update();
 }
 
 function setupVideo() {

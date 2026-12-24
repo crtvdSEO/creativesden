@@ -186,6 +186,7 @@ function homeOfferItems() {
     { href: "/photo/", label: "Photo", blurb: "Photography for businesses, food, and celebrations.", cta: true },
     { href: "/digital-marketing/", label: "Social Media Content", blurb: "Content, advertising, and a clean presence for major platforms (IG/FB/TikTok/YouTube).", cta: true },
     { href: "/marketing-digital-en-espanol/", label: "Spanish Marketing", blurb: "¿Estás listo para la era AI?", cta: true },
+    { href: "/portfolio/", label: "Portfolio", blurb: "Go see my creative content throughout the years.", cta: true },
     { href: "/services/", label: "View All", blurb: "See every service." },
   ];
   return cards.map((item) => offerCard(item)).join("\n        ");
@@ -241,7 +242,7 @@ function home(config) {
   <section class="offer-module" aria-labelledby="offer-title">
     <div class="offer-panel">
       <header class="offer-head">
-        <h2 id="offer-title"><span>What type of digital marketing</span><span>services do we help with?</span></h2>
+        <h2 id="offer-title"><span>What type of digital</span><span>services do we help with?</span></h2>
       </header>
       <div class="offer-list">
         ${homeOfferItems()}
