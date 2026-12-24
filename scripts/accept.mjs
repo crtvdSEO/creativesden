@@ -132,7 +132,9 @@ check("audit placeholder is gone", !audit.includes("tiempo real") && !audit.incl
 check("no Mazatlan or Puerto Vallarta on public pages", built.every((p) => !/mazatl[aá]n|puerto vallarta/i.test(p.html)));
 check("phone number is not printed", built.every((p) => !p.html.includes("253-921-4571")));
 const contactHtml = built.find((p) => p.path === "/contact/").html;
-check("contact services include quince, wedding, and restaurant", ["quinceanera", "wedding", "restaurant"].every((value) => contactHtml.includes(`value="${value}"`)));
+const contactServices = contactHtml.match(/<select id="service"[\s\S]*?<\/select>/)[0];
+check("contact services match the homepage list", JSON.stringify([...contactServices.matchAll(/<option value="([^"]*)">([^<]*)/g)].map((m) => [m[1], m[2]])) === JSON.stringify([["", "Select a service..."], ["video", "Video"], ["foto", "Photo"], ["digital-marketing", "Social Media Content"], ["marketing-digital", "Spanish Marketing"], ["multiple", "Multiple Services"], ["other", "Other"]]));
+check("homepage help card opens the portfolio", homeHtml.includes('class="work-cell" href="/portfolio/"') && homeHtml.includes("How can we help?"));
 check("contact budget starts at the published minimum", contactHtml.includes("$500 – $1,000") && !contactHtml.includes("Under $1,000"));
 check("contact and audit forms ask for consent", contactHtml.includes('name="consent"') && audit.includes('name="consent"'));
 check("callback asks for the visitor phone only", contactHtml.includes('id="callback-phone"') && !contactHtml.includes("253-921-4571"));

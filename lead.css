@@ -1541,7 +1541,7 @@ main:has(+ .footer-cta) > .trust-module:last-child {
 .bio-copy { container-type: inline-size; }
 .reach-ways {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   align-items: stretch;
   gap: 0.75rem;
   margin: 1rem 0 0.15rem;
@@ -1605,7 +1605,6 @@ main:has(+ .footer-cta) > .trust-module:last-child {
 }
 .callback-form .btn.is-ready { display: block; }
 @media (max-width: 700px) {
-  .reach-ways { grid-template-columns: 1fr; }
   .callback-form input[type="tel"]::placeholder { font-size: 16px; }
 }
 .contact-map {
