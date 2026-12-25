@@ -185,7 +185,6 @@ function homeOfferItems() {
     { href: "/video-para-negocios/", label: "Video", blurb: "Reels, business video, and event video, shot and edited for you.", cta: true },
     { href: "/photo/", label: "Photo", blurb: "Photography for businesses, food, and celebrations.", cta: true },
     { href: "/digital-marketing/", label: "Social Media Content", blurb: "Content, advertising, and a clean presence for major platforms (IG/FB/TikTok/YouTube).", cta: true },
-    { href: "/marketing-digital-en-espanol/", label: "Spanish Marketing", blurb: "¿Estás listo para la era AI?", cta: true },
     { href: "/portfolio/", label: "Portfolio", blurb: "Go see my creative content throughout the years.", cta: true },
     { href: "/services/", label: "View All", blurb: "See every service." },
   ];
@@ -220,20 +219,6 @@ function studioHero(scrollHref) {
       <div class="hero-buttons">
         ${contactNow("btn btn-primary")}
       </div>`, true, "", after);
-}
-
-const HOME_LISTED = new Set([
-  "/video-para-negocios/",
-  "/photo/",
-  "/digital-marketing/",
-  "/marketing-digital-en-espanol/",
-]);
-
-function restOfferItems() {
-  return SERVICE_OFFERS
-    .filter((item) => !item.hidden && !HOME_LISTED.has(item.href))
-    .map((item) => offerCard({ ...item, cta: true }))
-    .join("\n        ");
 }
 
 function home(config) {
@@ -400,7 +385,6 @@ function contact(config) {
             <option value="video">Video</option>
             <option value="foto">Photo</option>
             <option value="digital-marketing">Social Media Content</option>
-            <option value="marketing-digital">Spanish Marketing</option>
             <option value="multiple">Multiple Services</option>
             <option value="other">Other</option>
           </select>
@@ -449,10 +433,15 @@ function pageLead(inner) {
 }
 
 function more(config) {
+  const cards = [
+    { href: "/portfolio/", label: "Portfolio", blurb: "Photos from restaurants, events, and local businesses." },
+    { href: "/about/", label: "About", blurb: "Dennis Espinoza, a bilingual marketer based in Tacoma." },
+    { href: "/testimonials/", label: "Testimonials", blurb: "Google reviews from people I've worked with." },
+  ];
   const body = `${siteHero("/media/hero-museum.jpg", "", `<h1>More</h1>`)}
-  <section class="offer-module offer-module-cards" aria-label="More services">
+  <section class="offer-module offer-module-cards" aria-label="More">
     <div class="service-board">
-      ${restOfferItems()}
+      ${cards.map((item) => offerCard(item)).join("\n        ")}
     </div>
   </section>`;
   return doc(config, {
@@ -460,7 +449,7 @@ function more(config) {
     path: "/more/",
     lang: "en",
     title: "More | Creative's Den",
-    description: "Website services, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
+    description: "Portfolio, about Dennis Espinoza, and testimonials. Based in Washington, working across the Pacific Northwest.",
     priority: "0.6",
     sitemap: true,
     body,
@@ -494,7 +483,7 @@ function services(config) {
     path: "/services/",
     lang: "en",
     title: "Digital Marketing Services | Creative's Den",
-    description: "Digital marketing in Spanish, videography, photography, website services, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
+    description: "Videography, photography, website services, graphic design, and private chef dinners. Based in Washington, working across the Pacific Northwest.",
     priority: "0.7",
     sitemap: true,
     body,

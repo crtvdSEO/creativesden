@@ -70,7 +70,7 @@ export function contactChips(config) {
 
 // One list feeds the homepage grid, the /services/ cards, and the business schema.
 export const SERVICE_OFFERS = [
-  { href: "/marketing-digital-en-espanol/", label: "Digital Marketing in Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio." },
+  { href: "/marketing-digital-en-espanol/", label: "Digital Marketing in Spanish", blurb: "Marketing digital en español: contenido, publicidad y presencia para tu negocio.", hidden: true },
   { href: "/video-para-negocios/", label: "Videography Services", blurb: "Reels, business video, and event video, shot and edited for you." },
   { href: "/photo/", label: "Photography services", blurb: "Photography for businesses, food, and celebrations." },
   { href: "/ai-seo/", label: "AI & Seo Strategy", blurb: "Show up when customers search Google and Maps and when they ask AI.", hidden: true },
