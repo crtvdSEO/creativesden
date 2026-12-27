@@ -182,9 +182,9 @@ function offerItems() {
 
 function homeOfferItems() {
   const cards = [
-    { href: "/video-para-negocios/", label: "Video", blurb: "Reels, business video, and event video, shot and edited for you.", cta: true },
-    { href: "/photo/", label: "Photo", blurb: "Photography for businesses, food, and celebrations.", cta: true },
-    { href: "/digital-marketing/", label: "Social Media Content", blurb: "Content, advertising, and a clean presence for major platforms (IG/FB/TikTok/YouTube).", cta: true },
+    { href: "/portfolio/", label: "Video", blurb: "Reels, business video, and event video, shot and edited for you.", cta: true },
+    { href: "/portfolio/", label: "Photo", blurb: "Photography for businesses, food, and celebrations.", cta: true },
+    { href: "/portfolio/", label: "Social Media Content", blurb: "Content, advertising, and a clean presence for major platforms (IG/FB/TikTok/YouTube).", cta: true },
     { href: "/portfolio/", label: "Portfolio", blurb: "Go see my creative content throughout the years.", cta: true },
     { href: "/services/", label: "View All", blurb: "See every service." },
   ];
