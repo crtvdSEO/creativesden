@@ -177,7 +177,7 @@ function offerCard({ href, label, blurb, cta = false }) {
 }
 
 function offerItems() {
-  return SERVICE_OFFERS.filter((item) => !item.hidden).map((item) => offerCard({ ...item, cta: true })).join("\n        ");
+  return SERVICE_OFFERS.filter((item) => !item.hidden).map((item) => `<article class="offer-item"><h3>${esc(item.label)}</h3><p>${esc(item.blurb)}</p></article>`).join("\n        ");
 }
 
 function homeOfferItems() {

@@ -93,8 +93,8 @@ check("more page matches the services card layout", moreHtml.includes('class="se
 const homeCards = [...homeHtml.matchAll(/<a class="offer-item" href="([^"]+)"[^>]*>[\s\S]*?<h3>([^<]+)/g)].map((m) => [m[1], m[2]]);
 check("home services are a short list", JSON.stringify(homeCards) === JSON.stringify([["/video-para-negocios/", "Video"], ["/photo/", "Photo"], ["/digital-marketing/", "Social Media Content"], ["/portfolio/", "Portfolio"], ["/services/", "View All"]]) && !homeHtml.includes('class="offer-item" href="/marketing-digital-en-espanol/"'));
 const serviceBoard = servicesHtml.match(/<div class="service-board">[\s\S]*?<\/div>/)[0];
-const serviceCells = [...serviceBoard.matchAll(/<a class="offer-item" href="([^"]+)"/g)].map((m) => m[1]);
-check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(serviceOrder.filter((href) => href !== "/ai-seo/" && href !== "/marketing-digital-en-espanol/")) && !serviceBoard.includes("/digital-marketing/") && !serviceBoard.includes("/ai-seo/") && !serviceBoard.includes("/marketing-digital-en-espanol/") && serviceBoard.includes(">Website Services<"));
+const serviceCells = [...serviceBoard.matchAll(/<article class="offer-item"><h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+check("services page lists the services two-up", JSON.stringify(serviceCells) === JSON.stringify(["Videography Services", "Photography services", "Website Services", "Graphic Design", "Private Chef Services"]) && !serviceBoard.includes("<a ") && !serviceBoard.includes("href=") && !serviceBoard.includes("/digital-marketing/") && !serviceBoard.includes("/ai-seo/") && !serviceBoard.includes("/marketing-digital-en-espanol/") && serviceBoard.includes(">Website Services<"));
 check("services page hero is the only photo", (servicesHtml.match(/<main[\s\S]*<\/main>/)[0].match(/<img\b/g) || []).length === 1 && servicesHtml.includes('class="hero-photo"'));
 for (const href of serviceOrder.filter((item) => item !== "/marketing-digital-en-espanol/")) {
   const main = built.find((p) => p.path === href).html.match(/<main[\s\S]*<\/main>/)[0];
